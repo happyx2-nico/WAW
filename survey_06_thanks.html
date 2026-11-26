@@ -141,8 +141,8 @@ body{background:var(--bg);color:var(--fg);font-family:'Noto Sans JP',sans-serif;
 <div class="section">
   <h2>🌱 研究へのご参加に感謝します</h2>
   <p style="margin:0 0 10px;">皆さんの丁寧な回答が、子どもたちの育ちと大人の関わり方を考えるための大切なデータになります。</p>
-  <p style="margin:0 0 10px;">「やればできる感（自己効力感）」のルーツを探るこの研究が、一人ひとりの可能性を広げるヒントになれば嬉しいです。</p>
-  <p style="margin:0;color:var(--fg-sub);font-size:13px;">— やればできる分科会</p>
+  <p style="margin:0 0 10px;">「やればできる」と思える大人を一人でも増やす、この研究を応援してくれると嬉しいです。</p>
+  <p style="margin:0;color:var(--fg-sub);font-size:13px;">— とりあえずやればできる分科会</p>
   <p id="submit-status" style="margin:12px 0 0;font-size:13px;color:var(--fg-sub);"></p>
 </div>
 
@@ -512,7 +512,7 @@ function downloadPDF() {
       doc.text('Wecan Survey - Answer Report', margin, 12);
       doc.setFontSize(9);
       doc.setFont('helvetica','normal');
-      doc.text('Yareba Dekiru Research / Yareba Dekiru Bunakai', margin, 20);
+      doc.text('Yareba Dekiru Research / Toりaezu Yareba Dekiru Bunakai', margin, 20);
       y = 38;
 
       // プロフィール
@@ -704,7 +704,7 @@ function buildAnswerText() {
     lines.push('　→ ' + atext);
   }
   lines.push('');
-  lines.push('＝＝＝ やればできる分科会 ＝＝＝');
+  lines.push('＝＝＝ とりあえずやればできる分科会 ＝＝＝');
   return lines.join('\n');
 }
 
