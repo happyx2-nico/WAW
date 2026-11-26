@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>基本情報 | やればできる研究</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+:root {
+  --bg: #f5f0eb; --surface: #ffffff; --border: #ddd4c8;
+  --fg: #2c1f0e; --fg-sub: #7a6652;
+  --accent: #3B6D11; --accent2: #97C459; --accent-light: #EAF3DE;
+  --dark: #27500A; --shadow: 0 2px 12px rgba(59,109,17,.12);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1f07; --surface: #1a2e0e; --border: #2d4a1a;
+    --fg: #e8f5d6; --fg-sub: #9bb87a; --accent: #7eba3e; --accent2: #97C459;
+    --accent-light: #1e3210; --dark: #1e3210; --shadow: 0 2px 12px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1f07; --surface: #1a2e0e; --border: #2d4a1a;
+  --fg: #e8f5d6; --fg-sub: #9bb87a; --accent: #7eba3e; --accent2: #97C459;
+  --accent-light: #1e3210; --dark: #1e3210; --shadow: 0 2px 12px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 15px; line-height: 1.8; margin: 0; padding: 0 0 60px;
+}
+.stepper {
+  background: var(--dark); padding: 16px 24px;
+  display: flex; justify-content: center;
+}
+.step { display: flex; align-items: center; }
+.step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255,255,255,.2); border: 2px solid rgba(255,255,255,.3);
+  color: rgba(255,255,255,.5); font-size: 12px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.step-dot.active { background: #97C459; border-color: #97C459; color: #27500A; }
+.step-dot.done { background: rgba(151,196,89,.3); border-color: #97C459; color: #97C459; }
+.step-line { width: 32px; height: 2px; background: rgba(255,255,255,.2); }
+@media (max-width: 480px) { .step-line { width: 16px; } }
+
+.hero {
+  background: var(--dark); padding: 40px 24px 48px; text-align: center;
+}
+.hero-badge {
+  display: inline-block; background: rgba(151,196,89,.2);
+  border: 1px solid #97C459; border-radius: 99px;
+  color: #97C459; font-size: 12px; font-weight: 700;
+  padding: 4px 16px; margin-bottom: 16px; letter-spacing: .06em;
+}
+.hero h1 { font-size: clamp(20px,4.5vw,30px); font-weight: 900; color: #EAF3DE; margin: 0 0 10px; }
+.hero p { color: #C0DD97; font-size: 14px; margin: 0 auto; max-width: 480px; }
+
+.container { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+
+.section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px; margin-top: 28px; box-shadow: var(--shadow);
+}
+.section h2 {
+  font-size: 17px; font-weight: 900; color: var(--accent);
+  margin: 0 0 20px; padding-bottom: 12px; border-bottom: 2px solid var(--accent-light);
+}
+
+.field-group { margin-bottom: 24px; }
+.field-group:last-child { margin-bottom: 0; }
+.field-label {
+  font-size: 13px; font-weight: 700; color: var(--fg); margin-bottom: 6px; display: block;
+}
+.field-label .optional {
+  font-size: 11px; font-weight: 400; color: var(--fg-sub);
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 4px; padding: 1px 6px; margin-left: 6px;
+}
+.field-label .required {
+  font-size: 11px; font-weight: 700; color: #c0392b;
+  background: #fdf0ee; border: 1px solid #e8b4ae;
+  border-radius: 4px; padding: 1px 6px; margin-left: 6px;
+}
+input[type="text"], input[type="date"], select {
+  width: 100%; padding: 12px 16px; border: 2px solid var(--border);
+  border-radius: 12px; background: var(--bg); color: var(--fg);
+  font-size: 15px; font-family: inherit; transition: border-color .15s;
+  -webkit-appearance: none; appearance: none;
+}
+input[type="text"]:focus, input[type="date"]:focus, select:focus {
+  outline: none; border-color: var(--accent);
+}
+.field-hint { font-size: 12px; color: var(--fg-sub); margin-top: 4px; }
+
+.radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+.radio-btn {
+  flex: 1; min-width: 80px; padding: 12px 8px; text-align: center;
+  border: 2px solid var(--border); border-radius: 12px;
+  background: var(--bg); color: var(--fg-sub);
+  font-size: 14px; font-weight: 700; cursor: pointer; transition: all .15s;
+  font-family: inherit;
+}
+.radio-btn.selected {
+  background: var(--accent-light); border-color: var(--accent); color: var(--accent);
+}
+
+.cta-wrap { text-align: center; margin-top: 36px; padding: 0 16px; }
+.btn-next {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent); color: #fff;
+  font-size: 17px; font-weight: 900; font-family: inherit;
+  padding: 16px 48px; border-radius: 99px; border: none;
+  cursor: pointer; transition: all .2s;
+  box-shadow: 0 4px 16px rgba(59,109,17,.3);
+}
+.btn-next:hover { opacity: .88; transform: translateY(-1px); }
+.btn-back {
+  display: inline-block; color: var(--fg-sub); font-size: 13px;
+  text-decoration: none; margin-top: 16px; cursor: pointer;
+}
+.btn-back:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav class="stepper">
+  <div class="step"><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot active">3</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">4</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">5</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">6</div></div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">STEP 3 / 6</div>
+  <h1>👤 基本情報の入力</h1>
+  <p>研究の分析に使用します。生年月日と性別は必須です。</p>
+</div>
+
+<div class="container">
+
+  <div class="section">
+    <h2>📋 基本情報</h2>
+
+    <div class="field-group">
+      <label class="field-label" for="f-name">
+        お名前 <span class="optional">任意</span>
+      </label>
+      <input type="text" id="f-name" placeholder="例：田中 太郎（ニックネームでもOK）">
+      <p class="field-hint">入力は任意です。空白でも回答できます。</p>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="f-dob">
+        生年月日 <span class="required">必須</span>
+      </label>
+      <input type="date" id="f-dob" min="1930-01-01" max="2015-12-31">
+      <p class="field-hint">四柱推命の日干の分析に使用します。</p>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">性別 <span class="required">必須</span></label>
+      <div class="radio-group" id="gender-group">
+        <button type="button" class="radio-btn" data-val="男性">男性</button>
+        <button type="button" class="radio-btn" data-val="女性">女性</button>
+        <button type="button" class="radio-btn" data-val="その他">その他</button>
+        <button type="button" class="radio-btn" data-val="回答しない">回答しない</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="f-date">
+        回答日 <span class="optional">任意</span>
+      </label>
+      <input type="date" id="f-date">
+    </div>
+  </div>
+
+  <div class="cta-wrap">
+    <button class="btn-next" id="btn-next" onclick="goNext()">
+      次へ：経験アンケートへ →
+    </button>
+    <br>
+    <a href="survey_02_consent.html" class="btn-back">← 覚書確認に戻る</a>
+  </div>
+
+</div>
+
+<script>
+// 今日の日付
+const today = new Date();
+document.getElementById('f-date').value =
+  today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+
+// 性別ボタン
+let selectedGender = '';
+document.querySelectorAll('#gender-group .radio-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#gender-group .radio-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedGender = btn.dataset.val;
+  });
+});
+
+// 保存してから遷移
+function goNext() {
+  const dob = document.getElementById('f-dob').value;
+  if (!dob) {
+    document.getElementById('f-dob').focus();
+    document.getElementById('f-dob').style.borderColor = '#c0392b';
+    setTimeout(() => { document.getElementById('f-dob').style.borderColor = ''; }, 2000);
+    return;
+  }
+  if (!selectedGender) {
+    document.querySelectorAll('#gender-group .radio-btn').forEach(b => {
+      b.style.borderColor = '#c0392b';
+      setTimeout(() => { b.style.borderColor = ''; }, 2000);
+    });
+    return;
+  }
+
+  const profile = {
+    name: document.getElementById('f-name').value.trim() || '匿名',
+    dob: dob,
+    gender: selectedGender,
+    date: document.getElementById('f-date').value
+  };
+  try {
+    localStorage.setItem('wecan_profile', JSON.stringify(profile));
+    // 既存の回答データをリセット
+    localStorage.removeItem('wecan_q4_answers');
+    localStorage.removeItem('wecan_q5_answers');
+  } catch(e) {}
+
+  window.location.href = 'survey_04_experience.html';
+}
+
+// 既存データがあれば復元
+try {
+  const saved = JSON.parse(localStorage.getItem('wecan_profile') || '{}');
+  if (saved.name && saved.name !== '匿名') document.getElementById('f-name').value = saved.name;
+  if (saved.dob) document.getElementById('f-dob').value = saved.dob;
+  if (saved.gender) {
+    selectedGender = saved.gender;
+    document.querySelectorAll('#gender-group .radio-btn').forEach(btn => {
+      if (btn.dataset.val === saved.gender) btn.classList.add('selected');
+    });
+  }
+  if (saved.date) document.getElementById('f-date').value = saved.date;
+} catch(e) {}
+</script>
+</body>
+</html>

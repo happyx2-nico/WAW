@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>回答完了・ダウンロード | やればできる研究</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg:#f5f0eb;--surface:#fff;--border:#ddd4c8;--fg:#2c1f0e;--fg-sub:#7a6652;
+  --accent:#3B6D11;--accent2:#97C459;--accent-light:#EAF3DE;--dark:#27500A;
+  --shadow:0 2px 12px rgba(59,109,17,.12);
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1f07;--surface:#1a2e0e;--border:#2d4a1a;--fg:#e8f5d6;--fg-sub:#9bb87a;
+    --accent:#7eba3e;--accent2:#97C459;--accent-light:#1e3210;--dark:#1e3210;
+    --shadow:0 2px 12px rgba(0,0,0,.35);color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1f07;--surface:#1a2e0e;--border:#2d4a1a;--fg:#e8f5d6;--fg-sub:#9bb87a;
+  --accent:#7eba3e;--accent2:#97C459;--accent-light:#1e3210;--dark:#1e3210;
+  --shadow:0 2px 12px rgba(0,0,0,.35);color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{background:var(--bg);color:var(--fg);font-family:'Noto Sans JP',sans-serif;font-size:15px;line-height:1.7;margin:0;padding:0 0 60px;}
+
+.stepper{background:#27500A;padding:14px 24px;display:flex;justify-content:center;}
+.step{display:flex;align-items:center;}
+.step-dot{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.3);color:rgba(255,255,255,.5);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-dot.active{background:#97C459;border-color:#97C459;color:#27500A;}
+.step-dot.done{background:rgba(151,196,89,.3);border-color:#97C459;color:#97C459;}
+.step-line{width:32px;height:2px;background:rgba(255,255,255,.2);}
+@media(max-width:480px){.step-line{width:16px;}}
+
+.hero{background:var(--dark);padding:48px 24px 56px;text-align:center;}
+.hero-badge{display:inline-block;background:rgba(151,196,89,.2);border:1px solid #97C459;border-radius:99px;color:#97C459;font-size:12px;font-weight:700;padding:4px 16px;margin-bottom:16px;letter-spacing:.06em;}
+.hero h1{font-size:clamp(22px,5vw,34px);font-weight:900;color:#EAF3DE;margin:0 0 12px;line-height:1.3;}
+.hero p{color:#C0DD97;font-size:14px;margin:0 auto;max-width:480px;}
+
+.container{max-width:680px;margin:0 auto;padding:0 16px;}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;margin-top:24px;box-shadow:var(--shadow);}
+.section h2{font-size:16px;font-weight:900;color:var(--accent);margin:0 0 14px;padding-bottom:12px;border-bottom:2px solid var(--accent-light);}
+
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+@media(max-width:480px){.score-grid{grid-template-columns:1fr;}}
+.score-card{background:var(--accent-light);border-radius:12px;padding:14px 16px;}
+.score-card-label{font-size:12px;color:var(--fg-sub);font-weight:700;margin-bottom:4px;}
+.score-card-val{font-size:28px;font-weight:900;color:var(--accent);}
+.score-card-max{font-size:13px;color:var(--fg-sub);margin-left:4px;}
+
+.info-row{display:flex;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.info-row:last-child{border-bottom:none;}
+.info-label{color:var(--fg-sub);font-weight:700;min-width:80px;flex-shrink:0;}
+.info-val{color:var(--fg);}
+
+.btn{padding:13px 24px;border-radius:99px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;justify-content:center;}
+.btn-primary{background:var(--accent);color:#fff;width:100%;margin-bottom:12px;}
+.btn-primary:hover{opacity:.88;}
+.btn-secondary{background:var(--accent-light);color:var(--accent);border:2px solid var(--accent);width:100%;}
+.btn-secondary:hover{background:var(--accent);color:#fff;}
+.btn:disabled{background:var(--border);color:var(--fg-sub);cursor:default;border-color:var(--border);}
+
+.warning-box{background:#fdf0ee;border:1px solid #e8b4ae;border-radius:12px;padding:14px 18px;margin-top:16px;font-size:13px;color:#7a3028;}
+.warning-box strong{display:block;font-weight:700;margin-bottom:4px;}
+
+.note-box{background:var(--accent-light);border-radius:12px;padding:14px 18px;margin-top:14px;font-size:13px;color:var(--fg-sub);}
+.note-box strong{color:var(--accent);}
+
+.status-msg{font-size:13px;color:var(--fg-sub);text-align:center;margin-top:8px;min-height:20px;}
+.status-msg.ok{color:var(--accent);}
+.status-msg.err{color:#c0392b;}
+
+.incomplete-warn{background:#fdf0ee;border:2px solid #e8b4ae;border-radius:14px;padding:18px 20px;margin-top:20px;display:none;}
+.incomplete-warn.visible{display:block;}
+.incomplete-warn h3{font-size:14px;font-weight:900;color:#c0392b;margin:0 0 8px;}
+.incomplete-warn p{font-size:13px;color:#7a3028;margin:0 0 12px;}
+.incomplete-warn a{color:var(--accent);font-weight:700;text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<nav class="stepper">
+  <div class="step"><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot active">6</div></div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">STEP 6 / 6 完了！</div>
+  <h1>🎉 ご協力ありがとうございました！</h1>
+  <p>アンケートが完了しました。<br>研究チームへのデータ送信は自動で行われています。</p>
+</div>
+
+<div class="container">
+
+<!-- スコア表示 -->
+<div class="section">
+  <h2>📊 あなたのスコア（参考）</h2>
+  <div class="score-grid">
+    <div class="score-card">
+      <div class="score-card-label">縦軸：自己効力感の深さ</div>
+      <div><span class="score-card-val" id="score-tate">-</span><span class="score-card-max"> / 80点</span></div>
+    </div>
+    <div class="score-card">
+      <div class="score-card-label">横軸：自己効力感の広がり</div>
+      <div><span class="score-card-val" id="score-yoko">-</span><span class="score-card-max"> / 80点</span></div>
+    </div>
+  </div>
+  <div id="profile-info"></div>
+</div>
+
+<!-- 未回答警告 -->
+<div class="incomplete-warn" id="incomplete-warn">
+  <h3>⚠️ 未回答の設問があります</h3>
+  <p>一部の設問への回答が見つかりません。ダウンロードは可能ですが、できれば戻って回答してください。</p>
+  <p><a href="survey_04_experience.html">← 経験アンケートに戻る</a>　<a href="survey_05_selfeff.html">← やればできるアンケートに戻る</a></p>
+</div>
+
+<!-- 回答テキストコピー -->
+<div class="section">
+  <h2>📋 回答内容を手元に残す</h2>
+  <p style="margin:0 0 14px;font-size:14px;color:var(--fg-sub);">下のテキストボックスに、あなたの全回答が表示されています。コピーしてメモ帳・メール・LINEなど、お好きな場所に貼り付けて保存してください。</p>
+
+  <button class="btn btn-primary" id="btn-copy" onclick="copyAnswers()">
+    <span>📋</span> 回答内容をコピーする
+  </button>
+  <div class="status-msg" id="copy-status"></div>
+
+  <textarea id="answer-text" readonly style="margin-top:14px;width:100%;min-height:320px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--accent-light);color:var(--fg);font-family:'Noto Sans JP',sans-serif;font-size:13px;line-height:1.8;resize:vertical;">読み込み中...</textarea>
+</div>
+
+<div class="section">
+  <h2>🌱 研究へのご参加に感謝します</h2>
+  <p style="margin:0 0 10px;">皆さんの丁寧な回答が、子どもたちの育ちと大人の関わり方を考えるための大切なデータになります。</p>
+  <p style="margin:0 0 10px;">「やればできる感（自己効力感）」のルーツを探るこの研究が、一人ひとりの可能性を広げるヒントになれば嬉しいです。</p>
+  <p style="margin:0;color:var(--fg-sub);font-size:13px;">— やればできる分科会</p>
+  <p id="submit-status" style="margin:12px 0 0;font-size:13px;color:var(--fg-sub);"></p>
+</div>
+
+</div>
+
+<script>
+// ===== 設問テキスト =====
+const q4texts = [
+  "子どものころ、失敗したとき、親はどんな反応をすることが多かったですか？",
+  "子どものころ、失敗しても「また挑戦してみよう」と思えるような声をかけてもらったことがありますか？",
+  "子どものころ、失敗したとき、その場の雰囲気はどうでしたか？",
+  "子どものころ、何もできなくても・失敗しても、家族に受け入れてもらえていると感じていましたか？",
+  "子どものころ、「自分はここにいていい」と家の中で感じられていましたか？",
+  "子どものころ、成績や結果に関係なく、家族に愛されていると感じていましたか？",
+  "子どものころ、親から褒められるとしたら、どちらが多かったですか？",
+  "子どものころ、「結果よりも頑張る姿を見てもらえた」と感じることがありましたか？",
+  "子どものころ、うまくできなかったとき、それでも「よく頑張ったね」と言ってもらえることがありましたか？",
+  "子どものころ、自分のことを自分で決める機会がありましたか？",
+  "子どものころ、何かを始めたり・やめたりするとき、自分の意見を聞いてもらえましたか？",
+  "子どものころ、習い事や部活・進路などを自分で選んだ経験がありますか？",
+  "子どものころ、親自身が新しいことに挑戦したり、失敗しても前に進む姿を見せていましたか？",
+  "子どものころ、親は「なんとかなる」という雰囲気を持っていましたか？",
+  "子どものころ、親自身が何かに一生懸命取り組む姿を見たことがありますか？",
+  "子どものころ、親と自分の性格や感じ方が「違うな」と思うことがありましたか？",
+  "子どものころ、親に「わかってもらえない」と感じることがありましたか？",
+  "子どものころ、自分の気持ちや考えを親に話しても、なかなか伝わらないと感じることがありましたか？",
+  "子どものころ、親と意見や感じ方が違ったとき、親はどう対応することが多かったですか？",
+  "子どものころ、親に「自分らしさ」を認めてもらえていると感じましたか？",
+  "子どものころ、自分と親の違いを「個性」として受け入れてもらえていると感じましたか？",
+  "子どものころ、家は「失敗しても大丈夫な場所」だと感じていましたか？",
+  "子どものころ、家の中では「本音を言っても大丈夫」と感じていましたか？",
+  "子どものころ、家の雰囲気はどちらに近かったですか？",
+  "子どものころ、学校やクラスに「自分の居場所がある」と感じていましたか？",
+  "子どものころ、先生やコーチなど親以外の大人に「認められた・励まされた」経験がありますか？",
+  "子どものころ、「自分のことをわかってくれている」と感じた先生や大人が身近にいましたか？",
+  "子どものころ、友人に「自分のことをわかってもらえている」と感じることがありましたか？",
+  "子どものころ、成績や結果で他の人と比べられることが多かったですか？",
+  "子どものころ、クラスや部活で「自分が役に立てた」と感じた経験がありますか？",
+  "子どものころ、困ったとき友人や先生に助けを求めることができましたか？",
+  "子どものころ、学校や部活の中で「ここにいると自分が成長できる」と感じた場所や集まりがありましたか？",
+  "子どものころ、友人と意見がぶつかったとき、うまく話し合えた経験がありますか？",
+  "子どものころ、クラスや部活でリーダーシップをとったり、自分から動いた経験がありますか？",
+  "子どものころ、学校でうまくいかないことがあったとき、気持ちを切り替えて続けられましたか？",
+  "子どものころ、学校や部活の仲間と「一緒に何かをやり遂げた」という達成感を感じたことがありますか？",
+  "子どものころ、近所の大人（おじさん・おばさんなど）と話したり、関わったりする機会がありましたか？",
+  "子どものころ、習い事やスポーツの先生・監督など、親以外の大人に「認めてもらえた」と感じたことがありますか？",
+  "子どものころ、親以外の大人から「あなたならできる」「頑張ってるね」と声をかけてもらった経験がありますか？",
+  "子どものころ、失敗したときに、親以外の大人がフォローしてくれた経験がありますか？",
+  "子どものころ、親以外の大人に「厳しくされた」経験がありますか？また、それは今の自分に影響していると感じますか？",
+  "子どものころ、「この大人みたいになりたい」と思った人が、親以外にいましたか？",
+  "子どものころ、近所や地域のつながりの中で「自分は見守られている」と感じたことがありますか？",
+  "子どものころ、親以外の大人との関わりが、自分の考え方や行動に影響を与えたと感じますか？",
+  "子どものころ、親以外の大人に「あなたには才能がある」「向いている」と言ってもらった経験がありますか？",
+  "子どものころ、親以外の大人が、あなたの挑戦を応援してくれた経験がありますか？",
+  "子どものころ、家族以外の大人から「失敗しても大丈夫」という雰囲気を感じた場所（習い事・クラブなど）がありましたか？",
+  "子どものころ、親以外の大人に「自分のことを本当にわかってもらえた」と感じたことがありますか？",
+  "子どものころ、「もう無理だ」と思うほど追い詰められた経験を乗り越えたことがありますか？",
+  "子どものころ、誰かに言われたのではなく「自分がやりたい」と思って挑戦したことがありますか？",
+  "子どものころ、「絶対無理」と思っていたことができた経験はありますか？",
+  "子どものころ、怖いと感じながらも自分から踏み出した経験がありますか？",
+  "子どものころ、何度も失敗を繰り返しながらも続けた経験がありますか？",
+  "子どものころの「つらかった経験」を、今は「あってよかった」と思えることがありますか？",
+  "子どものころ、うまくいかなかった経験から「自分なりの方法」を見つけたことがありますか？",
+  "子どものころ、負けたり失敗したりしても、もう一度やってみようと思えた経験がありますか？",
+  "子どものころ、周りが「無理」と言っていたことに、自分だけ挑戦した経験がありますか？",
+  "子どものころ、ライバルや目標となる存在がいたことで、自分を奮い立たせた経験がありますか？",
+  "子どものころ、大きなプレッシャーの中でも力を発揮できた経験がありますか？",
+  "子どものころ、自分が苦手なことにあえて取り組み続けた経験がありますか？",
+  "子どものころ、自分で考えて自由に遊んだ時間はどれくらいありましたか？",
+  "子どものころ、うまくいかなくても何度も繰り返し試した遊びや体験がありましたか？",
+  "子どものころ、自分でルールを決めて遊んだり、何かを作ったりした経験がありますか？",
+  "子どものころ、スポーツや外遊びなど身体を使って「どこまでできるか」試した経験がありますか？",
+  "子どものころ、「これが好き・これにハマった」という経験がありますか？",
+  "子どものころ、結果を気にせず「やること自体が楽しい」と感じた遊びや活動がありましたか？",
+  "子どものころ、友達と一緒に何かを作ったり、アイデアを出し合って遊んだ経験がありますか？",
+  "子どものころ、時間を忘れるほど夢中になった経験がありますか？",
+  "子どものころ、大人に「やめなさい」と言われるような遊び（危なっかしいこと・いたずらなど）をしたことがありますか？",
+  "子どものころ、自然の中で遊んだり、探検したりした経験がありますか？",
+  "子どものころ、自分でお金を使って何かを買ったり、計画したりした経験がありますか？",
+  "子どものころ、自分でやり方を工夫して問題を解決した遊びや活動がありましたか？",
+  "子どものころ、失敗したときに「この経験は無駄じゃない」と感じさせてくれる人がいましたか？",
+  "子どものころ、できなくても・失敗しても「それでいい」と受け止めてもらえた経験がありましたか？",
+  "子どものころ、うまくいかなかった経験が「あとから意味があった」と思えたことがありますか？",
+  "子どものころ、「あのときの経験があったから今の自分がある」と思える出来事がありますか？",
+  "子どものころ、つらいことがあったとき「なんとかなる」と思えた経験がありますか？",
+  "子どものころ、「自分はなんのためにこれをやっているんだろう」と考えたことがありますか？",
+  "子どものころ、誰かの言葉や行動が「自分を変えるきっかけになった」と感じた経験がありますか？",
+  "今の自分を振り返ったとき、子どものころの経験が「自分らしさ」につながっていると感じますか？",
+  "子どものころ、自分の経験を「これはこういうことだったんだ」と自分なりに解釈し直したことがありますか？",
+  "子どものころ、困難な経験を通じて「自分はこれが得意だ・好きだ」と気づいた経験がありますか？",
+  "子どものころ、自分の感情（怒り・悲しみ・喜び）を誰かに話し、すっきりした経験がありますか？",
+  "子どものころの経験全体を振り返って、今の「やればできる」という感覚につながっていると思いますか？"
+];
+
+const q5texts = [
+  "困難な課題に直面したとき、「何とかなる」と思えることが多い",
+  "自分には、難しい状況を乗り越えるだけの力があると感じている",
+  "うまくいかないことがあっても、あきらめずに続けることができる",
+  "努力してもうまくいかないと感じると、すぐに投げ出したくなる（逆転）",
+  "新しいことを始めるとき、「自分にはできるかもしれない」という気持ちがある",
+  "失敗しても、そこから何かを学び、次につなげられると思っている",
+  "うまくできるかどうか不安で、なかなか行動に移せないことがある（逆転）",
+  "自分が本気で取り組めば、たいていのことは達成できると感じている",
+  "困ったときでも、自分なりの解決策を見つけられると思っている",
+  "自分には、難しいことを成し遂げる自信がない（逆転）",
+  "高い目標を設定しても、それに向かって努力し続けることができる",
+  "予期しない出来事が起きても、うまく対処できると感じている",
+  "他の人と比べて、自分は能力が低いと感じることが多い（逆転）",
+  "自分には、周囲の期待に応える力があると思っている",
+  "やろうと決めたことは、最後までやり遂げることができる",
+  "自分の力では、どうにもならないことが多いと感じている（逆転）",
+  "仕事や学業において、自分の能力を発揮できていると感じている",
+  "人間関係において、うまくコミュニケーションをとれる自信がある",
+  "新しい人と会うとき、うまくやっていけるか不安になることが多い（逆転）",
+  "健康管理（食事・運動・睡眠など）を自分でコントロールできている",
+  "感情のコントロール（怒りや不安の調整）がうまくできる方だと思う",
+  "自分の意見を相手にうまく伝えられないことが多い（逆転）",
+  "お金（収入・支出・貯金など）を自分でうまく管理できている",
+  "自分の趣味やライフスタイルを楽しめている",
+  "生活全般において、うまくコントロールできていないと感じることが多い（逆転）",
+  "誰かに頼んだり、助けを求めたりすることができる",
+  "自分の強みや得意なことを、日常的に活かせていると感じている",
+  "自分には特に得意なことがないと感じることが多い（逆転）",
+  "将来に対して、ある程度の見通しや希望を持てている",
+  "社会的な役割（家族・職場・地域など）をうまく果たせていると感じている",
+  "自分の人生を、自分でコントロールできていないと感じることが多い（逆転）",
+  "総じて、「やればできる」という感覚が自分の中にあると思っている"
+];
+
+const q5rev = [4,7,10,13,16,19,22,25,28,31];
+
+// 選択肢ラベル（Q4用）
+const q4opts = [
+  ["「次はどうする？」と一緒に考えてくれた","「ドンマイ、またやってみよう」と励ましてくれた","特に何も言わなかった","「なんでできないの」と責めることが多かった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["「大丈夫」という安心感があった","「次頑張れ」というような雰囲気だった","特に何もなかった","「またやってしまった」というような重い雰囲気だった","覚えていない"],
+  ["いつもそう感じていた","だいたいそう感じていた","どちらともいえない","あまり感じなかった","ほとんど感じなかった"],
+  ["いつも感じていた","だいたい感じていた","どちらともいえない","あまり感じなかった","ほとんど感じなかった"],
+  ["いつも感じていた","だいたい感じていた","どちらともいえない","あまり感じなかった","ほとんど感じなかった"],
+  ["「頑張ったね・よく続けたね」など努力や過程を褒められた","「すごい・天才だ」など結果や能力を褒められた","あまり褒められなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった（習い事・遊び・進路など自分で選べた）","たまにあった","あまりなかった（親が決めることが多かった）","ほとんどなかった","覚えていない"],
+  ["いつも聞いてもらえた","だいたい聞いてもらえた","どちらともいえない","あまり聞いてもらえなかった","ほとんど聞いてもらえなかった"],
+  ["ほとんど自分で選んだ","だいたい自分で選んだ","親と相談して決めた","だいたい親が決めた","覚えていない"],
+  ["よく見せていた","たまに見せていた","あまり見せていなかった","ほとんど見せていなかった","覚えていない"],
+  ["いつもそういう雰囲気だった","だいたいそういう雰囲気だった","どちらともいえない","あまりそういう雰囲気ではなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["ほとんど感じなかった（似ていた）","たまに感じた","よく感じた","いつも感じていた","覚えていない"],
+  ["ほとんどなかった","たまにあった","よくあった","いつもそう感じていた","覚えていない"],
+  ["ほとんどなかった","たまにあった","よくあった","いつもそう感じていた","覚えていない"],
+  ["「そういう考え方もあるね」と受け入れてくれた","特に何も言わなかった","「なんでそう思うの？」と否定的に返ってきた","「あなたは変わっている」と言われた","覚えていない"],
+  ["いつも感じていた","だいたい感じていた","どちらともいえない","あまり感じなかった","ほとんど感じなかった"],
+  ["いつも感じていた","だいたい感じていた","どちらともいえない","あまり感じなかった","ほとんど感じなかった"],
+  ["いつもそう感じていた","だいたいそう感じていた","どちらともいえない","あまり感じなかった","ほとんど感じなかった"],
+  ["いつもそう感じていた","だいたいそう感じていた","どちらともいえない","あまり感じなかった","ほとんど感じなかった"],
+  ["のびのびと明るい雰囲気だった","どちらかといえば明るかった","どちらともいえない","どちらかといえばピリピリしていた","ピリピリした雰囲気だった"],
+  ["いつも感じていた","だいたい感じていた","どちらともいえない","あまり感じなかった","ほとんど感じなかった"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["いた","どちらかといえばいた","どちらともいえない","どちらかといえばいなかった","いなかった"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["ほとんどなかった","たまにあった","よくあった","いつもそうだった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくできた","たまにできた","あまりできなかった","ほとんどできなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["ある（今の自分に活きていると思う）","ある（どう活きているかわからない）","あまりない","ない","覚えていない"],
+  ["いた","どちらかといえばいた","どちらともいえない","どちらかといえばいなかった","いなかった"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["とても感じる","まあ感じる","どちらともいえない","あまり感じない","ほとんど感じない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["ある（今の自分に活きていると思う）","ある（どう活きているかわからない）","あまりない","ない","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["ある","どちらかといえばある","どちらともいえない","どちらかといえばない","ない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["思える","どちらかといえば思える","どちらともいえない","あまり思えない","思えない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["たくさんあった","まあまああった","どちらともいえない","あまりなかった","ほとんどなかった"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["ある","どちらかといえばある","どちらともいえない","あまりない","ない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["よくあった","たまにあった","あまりなかった","ほとんどなかった","覚えていない"],
+  ["強くつながっていると思う","まあつながっていると思う","どちらともいえない","あまりつながっていないと思う","ほとんどつながっていないと思う"]
+];
+
+const q5labels = ['全くあてはまらない','あまりあてはまらない','どちらともいえない','まあまああてはまる','非常にあてはまる'];
+
+// データ読み込み
+let profile = {}, q4ans = {}, q5ans = {};
+try { profile = JSON.parse(localStorage.getItem('wecan_profile') || '{}'); } catch(e){}
+try { q4ans = JSON.parse(localStorage.getItem('wecan_q4_answers') || '{}'); } catch(e){}
+try { q5ans = JSON.parse(localStorage.getItem('wecan_q5_answers') || '{}'); } catch(e){}
+
+// スコア計算
+function calcScore(axis) {
+  let total = 0;
+  for (let i = 1; i <= 32; i++) {
+    const qAxis = i <= 16 ? 'tate' : 'yoko';
+    if (qAxis !== axis) continue;
+    const isRev = q5rev.includes(i);
+    const val = q5ans[i];
+    if (val !== undefined) {
+      total += isRev ? (6 - val) : val;
+    }
+  }
+  return total;
+}
+
+// プロフィール表示
+const infoDiv = document.getElementById('profile-info');
+infoDiv.innerHTML = `
+  <div class="info-row"><span class="info-label">お名前</span><span class="info-val">${profile.name || '匿名'}</span></div>
+  <div class="info-row"><span class="info-label">生年月日</span><span class="info-val">${profile.dob || '-'}</span></div>
+  <div class="info-row"><span class="info-label">性別</span><span class="info-val">${profile.gender || '-'}</span></div>
+  <div class="info-row"><span class="info-label">回答日</span><span class="info-val">${profile.date || '-'}</span></div>
+`;
+
+// スコア表示
+const tateScore = calcScore('tate');
+const yokoScore = calcScore('yoko');
+document.getElementById('score-tate').textContent = Object.keys(q5ans).length > 0 ? tateScore : '-';
+document.getElementById('score-yoko').textContent = Object.keys(q5ans).length > 0 ? yokoScore : '-';
+
+// 未回答チェック
+const q4cnt = Object.keys(q4ans).length;
+const q5cnt = Object.keys(q5ans).length;
+if (q4cnt < 84 || q5cnt < 32) {
+  document.getElementById('incomplete-warn').classList.add('visible');
+}
+
+// ===== CSV生成 =====
+function downloadCSV() {
+  const btn = document.getElementById('btn-csv');
+  const st = document.getElementById('csv-status');
+  btn.disabled = true;
+  st.textContent = '生成中...';
+  st.className = 'status-msg';
+
+  try {
+    const rows = [];
+    // ヘッダー行
+    const headers = ['名前','生年月日','性別','回答日'];
+    for (let i = 1; i <= 84; i++) headers.push(`Q4-${i}番号`, `Q4-${i}回答`);
+    for (let i = 1; i <= 32; i++) headers.push(`Q5-${i}番号`, `Q5-${i}回答`);
+    headers.push('縦軸スコア','横軸スコア');
+    rows.push(headers);
+
+    // データ行
+    const dataRow = [
+      profile.name || '匿名',
+      profile.dob || '',
+      profile.gender || '',
+      profile.date || ''
+    ];
+    for (let i = 1; i <= 84; i++) {
+      const val = q4ans[i];
+      const lbl = val ? (q4opts[i-1] ? (q4opts[i-1][val-1] || val) : val) : '';
+      dataRow.push(val || '', lbl);
+    }
+    for (let i = 1; i <= 32; i++) {
+      const val = q5ans[i];
+      const lbl = val ? q5labels[val-1] : '';
+      dataRow.push(val || '', lbl);
+    }
+    dataRow.push(tateScore, yokoScore);
+    rows.push(dataRow);
+
+    const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\r\n');
+    const bom = '﻿';
+    const blob = new Blob([bom + csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `wecan_${profile.name || '匿名'}_${profile.date || 'data'}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    st.textContent = '✓ CSVをダウンロードしました';
+    st.className = 'status-msg ok';
+  } catch(e) {
+    st.textContent = 'エラーが発生しました: ' + e.message;
+    st.className = 'status-msg err';
+  }
+  btn.disabled = false;
+}
+
+// ===== PDF生成 =====
+function downloadPDF() {
+  const btn = document.getElementById('btn-pdf');
+  const st = document.getElementById('pdf-status');
+  btn.disabled = true;
+  st.textContent = 'PDF生成中...（しばらくお待ちください）';
+  st.className = 'status-msg';
+
+  setTimeout(() => {
+    try {
+      if (typeof window.jspdf === 'undefined') {
+        st.textContent = 'PDFライブラリの読み込みに失敗しました。ページを再読み込みしてください。';
+        st.className = 'status-msg err';
+        btn.disabled = false;
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      const pageW = 210, pageH = 297;
+      const margin = 15;
+      const contentW = pageW - margin * 2;
+      let y = margin;
+
+      function checkPage(need) {
+        if (y + need > pageH - margin) {
+          doc.addPage();
+          y = margin;
+        }
+      }
+
+      function drawText(text, x, yPos, opts) {
+        const options = opts || {};
+        doc.setFont(options.font || 'helvetica', options.style || 'normal');
+        doc.setFontSize(options.size || 10);
+        doc.setTextColor(options.color || '#2c1f0e');
+        doc.text(text, x, yPos, {maxWidth: options.maxWidth || contentW});
+      }
+
+      // タイトル
+      doc.setFillColor(39, 80, 10);
+      doc.rect(0, 0, pageW, 30, 'F');
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(14);
+      doc.setTextColor('#EAF3DE');
+      doc.text('Wecan Survey - Answer Report', margin, 12);
+      doc.setFontSize(9);
+      doc.setFont('helvetica','normal');
+      doc.text('Yareba Dekiru Research / Yareba Dekiru Bunakai', margin, 20);
+      y = 38;
+
+      // プロフィール
+      doc.setFillColor(234, 243, 222);
+      doc.rect(margin, y, contentW, 24, 'F');
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(10);
+      doc.setTextColor('#27500A');
+      doc.text('Profile', margin + 3, y + 7);
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(9);
+      doc.setTextColor('#2c1f0e');
+      doc.text(`Name: ${profile.name || '-'}   DOB: ${profile.dob || '-'}   Gender: ${profile.gender || '-'}   Date: ${profile.date || '-'}`, margin + 3, y + 14);
+      doc.text(`Score - Depth (Q1-16): ${tateScore}/80   Breadth (Q17-32): ${yokoScore}/80`, margin + 3, y + 21);
+      y += 30;
+
+      // Q4セクション
+      checkPage(12);
+      doc.setFillColor(59, 109, 17);
+      doc.rect(margin, y, contentW, 8, 'F');
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(10);
+      doc.setTextColor('#ffffff');
+      doc.text('Section 4: Experience Survey (Q1-84)', margin + 3, y + 5.5);
+      y += 12;
+
+      for (let i = 1; i <= 84; i++) {
+        const val = q4ans[i];
+        const lbl = val ? (q4opts[i-1] ? (q4opts[i-1][val-1] || String(val)) : String(val)) : '(未回答)';
+        const qText = q4texts[i-1] || '';
+
+        const lines = doc.splitTextToSize(`Q${i}: ${qText}`, contentW - 6);
+        const ansLine = `  → ${val || '-'}. ${lbl}`;
+        const h = lines.length * 4.5 + 6;
+        checkPage(h);
+
+        doc.setFont('helvetica','bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor('#2c1f0e');
+        doc.text(lines, margin + 3, y);
+        y += lines.length * 4.5;
+
+        doc.setFont('helvetica','normal');
+        doc.setFontSize(8);
+        doc.setTextColor(val ? '#3B6D11' : '#aaa');
+        doc.text(ansLine, margin + 3, y);
+        y += 6;
+
+        if (i < 84) {
+          doc.setDrawColor(221, 212, 200);
+          doc.setLineWidth(0.2);
+          doc.line(margin, y - 1, pageW - margin, y - 1);
+        }
+      }
+
+      // Q5セクション
+      checkPage(12);
+      doc.setFillColor(26, 92, 138);
+      doc.rect(margin, y, contentW, 8, 'F');
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(10);
+      doc.setTextColor('#ffffff');
+      doc.text('Section 5: Self-Efficacy Survey (Q1-32)', margin + 3, y + 5.5);
+      y += 12;
+
+      for (let i = 1; i <= 32; i++) {
+        const val = q5ans[i];
+        const isRev = q5rev.includes(i);
+        const lbl = val ? q5labels[val-1] : '(未回答)';
+        const scoreVal = val ? (isRev ? 6 - val : val) : null;
+        const qText = q5texts[i-1] || '';
+        const axis = i <= 16 ? 'Depth' : 'Breadth';
+
+        const lines = doc.splitTextToSize(`Q${i} [${axis}]: ${qText}`, contentW - 6);
+        const ansLine = `  → ${val || '-'}. ${lbl}${scoreVal !== null ? ` (score: ${scoreVal})` : ''}`;
+        const h = lines.length * 4.5 + 6;
+        checkPage(h);
+
+        doc.setFont('helvetica','bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor('#2c1f0e');
+        doc.text(lines, margin + 3, y);
+        y += lines.length * 4.5;
+
+        doc.setFont('helvetica','normal');
+        doc.setFontSize(8);
+        doc.setTextColor(val ? '#1a5c8a' : '#aaa');
+        doc.text(ansLine, margin + 3, y);
+        y += 6;
+
+        if (i < 32) {
+          doc.setDrawColor(221, 212, 200);
+          doc.setLineWidth(0.2);
+          doc.line(margin, y - 1, pageW - margin, y - 1);
+        }
+      }
+
+      // フッター（全ページ）
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let p = 1; p <= totalPages; p++) {
+        doc.setPage(p);
+        doc.setFont('helvetica','normal');
+        doc.setFontSize(7);
+        doc.setTextColor('#aaa');
+        doc.text(`Yareba Dekiru Research - Page ${p} / ${totalPages}`, margin, pageH - 6);
+        doc.text(`Generated: ${new Date().toLocaleString('ja-JP')}`, pageW - margin, pageH - 6, {align:'right'});
+      }
+
+      doc.save(`wecan_answers_${profile.name || '匿名'}_${profile.date || 'data'}.pdf`);
+      st.textContent = '✓ PDFをダウンロードしました';
+      st.className = 'status-msg ok';
+    } catch(e) {
+      st.textContent = 'エラー: ' + e.message;
+      st.className = 'status-msg err';
+    }
+    btn.disabled = false;
+  }, 100);
+}
+
+// ============================================================
+// GAS へのデータ送信
+// ============================================================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwKEbPhX1d-XPqWyO4pEIY8vfNh_pMif0J1ufbYSD6U5jXos5ULHrfimjlKTk5knBUdgg/exec';
+
+let submitted = false;
+
+function submitToGAS() {
+  if (!GAS_URL) return; // URL未設定なら何もしない
+  if (submitted) return;
+  submitted = true;
+
+  const payload = {
+    profile: profile,
+    q4: q4ans,
+    q5: q5ans,
+  };
+
+  const statusEl = document.getElementById('submit-status');
+  if (statusEl) statusEl.textContent = '📡 データを送信中...';
+
+  fetch(GAS_URL, {
+    method: 'POST',
+    mode: 'no-cors', // GASはCORSプリフライトを通せないためno-cors
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  .then(() => {
+    if (statusEl) {
+      statusEl.textContent = '✓ 研究チームへの送信が完了しました';
+      statusEl.style.color = 'var(--accent)';
+    }
+  })
+  .catch(() => {
+    if (statusEl) {
+      statusEl.textContent = '⚠ 送信できませんでした（ネットワークをご確認ください）';
+      statusEl.style.color = '#c0392b';
+    }
+    submitted = false; // 再試行可能にする
+  });
+}
+
+// ===== 回答テキスト生成 =====
+function buildAnswerText() {
+  const lines = [];
+  lines.push('＝＝＝ やればできるアンケート 回答内容 ＝＝＝');
+  lines.push('');
+  lines.push('【基本情報】');
+  lines.push('名前：' + (profile.name || '（未入力）'));
+  lines.push('生年月日：' + (profile.dob || '（未入力）'));
+  lines.push('性別：' + (profile.gender || '（未入力）'));
+  lines.push('回答日：' + (profile.date || ''));
+  lines.push('');
+  lines.push('【経験アンケート（Q1〜84）】');
+  for (let i = 1; i <= 84; i++) {
+    const qtext = q4texts[i-1] || ('Q' + i);
+    const val = q4ans[String(i)];
+    const atext = val != null ? '選択肢' + val : '（未回答）';
+    lines.push('Q' + i + '：' + qtext);
+    lines.push('　→ ' + atext);
+  }
+  lines.push('');
+  lines.push('【やればできるアンケート（Q1〜32）】');
+  const q5labels = ['全くあてはまらない','あまりあてはまらない','どちらともいえない','まあまああてはまる','非常にあてはまる'];
+  for (let i = 1; i <= 32; i++) {
+    const qtext = q5texts[i-1] || ('Q' + i);
+    const val = q5ans[String(i)];
+    const atext = val != null ? (q5labels[val-1] || ('選択肢' + val)) : '（未回答）';
+    lines.push('Q' + i + '：' + qtext);
+    lines.push('　→ ' + atext);
+  }
+  lines.push('');
+  lines.push('＝＝＝ やればできる分科会 ＝＝＝');
+  return lines.join('\n');
+}
+
+function copyAnswers() {
+  const text = document.getElementById('answer-text').value;
+  const st = document.getElementById('copy-status');
+  const btn = document.getElementById('btn-copy');
+  try {
+    navigator.clipboard.writeText(text).then(() => {
+      st.textContent = '✓ コピーしました！メモ帳・メールなどに貼り付けてください。';
+      st.className = 'status-msg ok';
+      btn.textContent = '✓ コピー済み';
+    }).catch(() => {
+      document.getElementById('answer-text').select();
+      st.textContent = 'テキストボックスを選択しました。Ctrl+C（Macは⌘+C）でコピーしてください。';
+      st.className = 'status-msg';
+    });
+  } catch(e) {
+    document.getElementById('answer-text').select();
+    st.textContent = 'テキストボックスを選択しました。Ctrl+C（Macは⌘+C）でコピーしてください。';
+    st.className = 'status-msg';
+  }
+}
+
+// ページ読み込み時に自動送信＋テキスト生成
+window.addEventListener('load', () => {
+  submitToGAS();
+  // テキストボックスに回答内容をセット
+  const ta = document.getElementById('answer-text');
+  if (ta) ta.value = buildAnswerText();
+});
+</script>
+</body>
+</html>

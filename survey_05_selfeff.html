@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>やればできるアンケート | やればできる研究</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+:root {
+  --bg:#f5f0eb;--surface:#fff;--border:#ddd4c8;--fg:#2c1f0e;--fg-sub:#7a6652;
+  --accent:#3B6D11;--accent2:#97C459;--accent-light:#EAF3DE;--dark:#27500A;
+  --shadow:0 2px 8px rgba(59,109,17,.10);
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1f07;--surface:#1a2e0e;--border:#2d4a1a;--fg:#e8f5d6;--fg-sub:#9bb87a;
+    --accent:#7eba3e;--accent2:#97C459;--accent-light:#1e3210;--dark:#1e3210;
+    --shadow:0 2px 8px rgba(0,0,0,.35);color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1f07;--surface:#1a2e0e;--border:#2d4a1a;--fg:#e8f5d6;--fg-sub:#9bb87a;
+  --accent:#7eba3e;--accent2:#97C459;--accent-light:#1e3210;--dark:#1e3210;
+  --shadow:0 2px 8px rgba(0,0,0,.35);color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{background:var(--bg);color:var(--fg);font-family:'Noto Sans JP',sans-serif;font-size:15px;line-height:1.7;margin:0;padding:0 0 60px;}
+
+.stepper{background:#27500A;padding:14px 24px;display:flex;justify-content:center;}
+.step{display:flex;align-items:center;}
+.step-dot{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.3);color:rgba(255,255,255,.5);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-dot.active{background:#97C459;border-color:#97C459;color:#27500A;}
+.step-dot.done{background:rgba(151,196,89,.3);border-color:#97C459;color:#97C459;}
+.step-line{width:32px;height:2px;background:rgba(255,255,255,.2);}
+@media(max-width:480px){.step-line{width:16px;}}
+
+.header{background:var(--dark);padding:28px 24px;text-align:center;}
+.header h1{font-size:clamp(16px,4vw,24px);font-weight:900;color:#EAF3DE;margin:0 0 6px;line-height:1.3;}
+.header p{color:#C0DD97;font-size:13px;margin:0;}
+
+.progress-wrap{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;position:sticky;top:0;z-index:10;box-shadow:var(--shadow);}
+.progress-bar-bg{height:6px;background:var(--border);border-radius:99px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .3s ease;width:0%;}
+.progress-label{font-size:12px;color:var(--fg-sub);margin-bottom:6px;display:flex;justify-content:space-between;}
+
+.container{max-width:720px;margin:0 auto;padding:0 16px;}
+
+.info-banner{background:var(--accent-light);border:1px solid var(--border);border-radius:14px;padding:14px 18px;margin-top:20px;font-size:13px;color:var(--fg-sub);display:flex;gap:10px;align-items:center;}
+.info-banner strong{color:var(--accent);}
+
+.scale-guide{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-top:16px;box-shadow:var(--shadow);}
+.scale-guide h3{font-size:13px;font-weight:700;color:var(--fg);margin:0 0 10px;}
+.scale-row{display:flex;gap:8px;flex-wrap:wrap;}
+.scale-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--fg-sub);}
+.scale-num{width:24px;height:24px;border-radius:50%;background:var(--accent-light);border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+.axis-header{padding:28px 0 8px;margin-top:16px;}
+.axis-badge{display:inline-block;font-size:12px;font-weight:900;padding:4px 14px;border-radius:99px;color:#fff;margin-bottom:6px;}
+.axis-badge.tate{background:var(--accent);}
+.axis-badge.yoko{background:#1a5c8a;}
+.axis-title{font-size:18px;font-weight:900;color:var(--fg);}
+.axis-desc{font-size:13px;color:var(--fg-sub);padding-bottom:12px;}
+
+.q-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .2s;}
+.q-card.answered{border-color:var(--accent);}
+.q-card.answered.yoko{border-color:#1a5c8a;}
+.q-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;}
+.q-no{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;flex-shrink:0;margin-top:2px;color:#fff;}
+.q-no.tate{background:var(--accent);}
+.q-no.yoko{background:#1a5c8a;}
+.q-text{font-size:14px;font-weight:600;color:var(--fg);line-height:1.6;min-width:0;}
+.rev-tag{display:none;}
+
+.choices{display:flex;gap:6px;}
+.choice-btn{flex:1;border:2px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg-sub);font-size:12px;font-weight:700;padding:8px 4px;cursor:pointer;text-align:center;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;}
+.choice-num{font-size:16px;font-weight:900;}
+.choice-lbl{font-size:10px;line-height:1.2;}
+.choice-btn:hover{border-color:var(--accent);color:var(--accent);}
+.choice-btn.selected{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:900;}
+.yoko .choice-btn:hover{border-color:#1a5c8a;color:#1a5c8a;}
+.yoko .choice-btn.selected{background:#e8f4fa;border-color:#1a5c8a;color:#1a5c8a;}
+
+.score-section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-top:24px;box-shadow:var(--shadow);display:none;}
+.score-section.visible{display:block;}
+.score-title{font-size:14px;font-weight:900;color:var(--fg);margin:0 0 16px;}
+.score-bar-wrap{margin-bottom:14px;}
+.score-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;}
+.score-label span:first-child{font-weight:700;color:var(--fg);}
+.score-label span:last-child{font-weight:900;color:var(--accent);}
+.score-bar-bg{height:10px;background:var(--border);border-radius:99px;overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:99px;transition:width .4s ease;}
+.score-bar-fill.tate{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.score-bar-fill.yoko{background:linear-gradient(90deg,#1a5c8a,#4a9cc8);}
+
+.submit-section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:24px;text-align:center;box-shadow:var(--shadow);}
+.submit-section h3{font-size:16px;font-weight:900;margin:0 0 6px;}
+.submit-section p{font-size:13px;color:var(--fg-sub);margin:0 0 20px;}
+.answered-count{font-size:22px;font-weight:900;color:var(--accent);}
+.btn{padding:13px 28px;border-radius:99px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{opacity:.88;}
+.btn-primary:disabled{background:var(--border);color:var(--fg-sub);cursor:default;}
+</style>
+</head>
+<body>
+
+<nav class="stepper">
+  <div class="step"><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot active">5</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">6</div></div>
+</nav>
+
+<div class="header">
+  <h1>🌟 やればできるアンケート（今の状態）</h1>
+  <p>全32問・今のあなたの状態についてお答えください（所要時間：約5〜8分）</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span id="prog-label">回答済み：0 / 32問</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="prog-bar"></div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="info-banner">
+  <span>👤</span>
+  <div><strong id="banner-name">-</strong> さんの回答を記録中</div>
+</div>
+
+<div class="scale-guide">
+  <h3>📊 回答の目安（1〜5）</h3>
+  <div class="scale-row">
+    <div class="scale-item"><div class="scale-num">1</div><span>全くあてはまらない</span></div>
+    <div class="scale-item"><div class="scale-num">2</div><span>あまりあてはまらない</span></div>
+    <div class="scale-item"><div class="scale-num">3</div><span>どちらともいえない</span></div>
+    <div class="scale-item"><div class="scale-num">4</div><span>まあまああてはまる</span></div>
+    <div class="scale-item"><div class="scale-num">5</div><span>非常にあてはまる</span></div>
+  </div>
+</div>
+
+<!-- 縦軸（16問） -->
+<div class="axis-header">
+  <div class="axis-badge tate">縦軸 / 自分らしさ</div>
+  <div class="axis-title">「やればできる」という感覚</div>
+  <p class="axis-desc">困難な状況でも自分の力を信じ、目標に向かって粘り強く取り組める感覚についてお答えください。</p>
+</div>
+
+<div class="q-card" data-no="1" data-axis="tate"><div class="q-header"><span class="q-no tate">Q1</span><span class="q-text">困難な課題に直面したとき、「何とかなる」と思えることが多い</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="2" data-axis="tate"><div class="q-header"><span class="q-no tate">Q2</span><span class="q-text">自分には、難しい状況を乗り越えるだけの力があると感じている</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="3" data-axis="tate"><div class="q-header"><span class="q-no tate">Q3</span><span class="q-text">うまくいかないことがあっても、あきらめずに続けることができる</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="4" data-axis="tate" data-rev="1"><div class="q-header"><span class="q-no tate">Q4</span><span class="q-text">努力してもうまくいかないと感じると、すぐに投げ出したくなる <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+<div class="q-card" data-no="5" data-axis="tate"><div class="q-header"><span class="q-no tate">Q5</span><span class="q-text">新しいことを始めるとき、「自分にはできるかもしれない」という気持ちがある</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="6" data-axis="tate"><div class="q-header"><span class="q-no tate">Q6</span><span class="q-text">失敗しても、そこから何かを学び、次につなげられると思っている</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="7" data-axis="tate" data-rev="1"><div class="q-header"><span class="q-no tate">Q7</span><span class="q-text">うまくできるかどうか不安で、なかなか行動に移せないことがある <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+<div class="q-card" data-no="8" data-axis="tate"><div class="q-header"><span class="q-no tate">Q8</span><span class="q-text">自分が本気で取り組めば、たいていのことは達成できると感じている</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="9" data-axis="tate"><div class="q-header"><span class="q-no tate">Q9</span><span class="q-text">困ったときでも、自分なりの解決策を見つけられると思っている</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="10" data-axis="tate" data-rev="1"><div class="q-header"><span class="q-no tate">Q10</span><span class="q-text">自分には、難しいことを成し遂げる自信がない <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+<div class="q-card" data-no="11" data-axis="tate"><div class="q-header"><span class="q-no tate">Q11</span><span class="q-text">高い目標を設定しても、それに向かって努力し続けることができる</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="12" data-axis="tate"><div class="q-header"><span class="q-no tate">Q12</span><span class="q-text">予期しない出来事が起きても、うまく対処できると感じている</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="13" data-axis="tate" data-rev="1"><div class="q-header"><span class="q-no tate">Q13</span><span class="q-text">他の人と比べて、自分は能力が低いと感じることが多い <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+<div class="q-card" data-no="14" data-axis="tate"><div class="q-header"><span class="q-no tate">Q14</span><span class="q-text">自分には、周囲の期待に応える力があると思っている</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="15" data-axis="tate"><div class="q-header"><span class="q-no tate">Q15</span><span class="q-text">やろうと決めたことは、最後までやり遂げることができる</span></div><div class="choices"></div></div>
+<div class="q-card" data-no="16" data-axis="tate" data-rev="1"><div class="q-header"><span class="q-no tate">Q16</span><span class="q-text">自分の力では、どうにもならないことが多いと感じている <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+
+<!-- 横軸（16問） -->
+<div class="axis-header">
+  <div class="axis-badge yoko">横軸 / 適応力</div>
+  <div class="axis-title">「いろんな場面でもやればできる」という感覚</div>
+  <p class="axis-desc">仕事・人間関係・自分自身など、様々な領域における自己効力感についてお答えください。</p>
+</div>
+
+<div class="q-card yoko" data-no="17" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q17</span><span class="q-text">仕事や学業において、自分の能力を発揮できていると感じている</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="18" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q18</span><span class="q-text">人間関係において、うまくコミュニケーションをとれる自信がある</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="19" data-axis="yoko" data-rev="1"><div class="q-header"><span class="q-no yoko">Q19</span><span class="q-text">新しい人と会うとき、うまくやっていけるか不安になることが多い <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="20" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q20</span><span class="q-text">健康管理（食事・運動・睡眠など）を自分でコントロールできている</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="21" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q21</span><span class="q-text">感情のコントロール（怒りや不安の調整）がうまくできる方だと思う</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="22" data-axis="yoko" data-rev="1"><div class="q-header"><span class="q-no yoko">Q22</span><span class="q-text">自分の意見を相手にうまく伝えられないことが多い <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="23" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q23</span><span class="q-text">お金（収入・支出・貯金など）を自分でうまく管理できている</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="24" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q24</span><span class="q-text">自分の趣味やライフスタイルを楽しめている</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="25" data-axis="yoko" data-rev="1"><div class="q-header"><span class="q-no yoko">Q25</span><span class="q-text">生活全般において、うまくコントロールできていないと感じることが多い <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="26" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q26</span><span class="q-text">誰かに頼んだり、助けを求めたりすることができる</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="27" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q27</span><span class="q-text">自分の強みや得意なことを、日常的に活かせていると感じている</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="28" data-axis="yoko" data-rev="1"><div class="q-header"><span class="q-no yoko">Q28</span><span class="q-text">自分には特に得意なことがないと感じることが多い <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="29" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q29</span><span class="q-text">将来に対して、ある程度の見通しや希望を持てている</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="30" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q30</span><span class="q-text">社会的な役割（家族・職場・地域など）をうまく果たせていると感じている</span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="31" data-axis="yoko" data-rev="1"><div class="q-header"><span class="q-no yoko">Q31</span><span class="q-text">自分の人生を、自分でコントロールできていないと感じることが多い <span class="rev-tag">逆転</span></span></div><div class="choices"></div></div>
+<div class="q-card yoko" data-no="32" data-axis="yoko"><div class="q-header"><span class="q-no yoko">Q32</span><span class="q-text">総じて、「やればできる」という感覚が自分の中にあると思っている</span></div><div class="choices"></div></div>
+
+<!-- スコア -->
+<div class="score-section" id="score-section">
+  <div class="score-title">📊 あなたのスコア（参考）</div>
+  <div class="score-bar-wrap">
+    <div class="score-label">
+      <span>縦軸：自分らしさ（Q1〜16）</span>
+      <span id="score-tate-val">-</span>
+    </div>
+    <div class="score-bar-bg"><div class="score-bar-fill tate" id="score-tate-bar" style="width:0%"></div></div>
+  </div>
+  <div class="score-bar-wrap">
+    <div class="score-label">
+      <span>横軸：適応力（Q17〜32）</span>
+      <span id="score-yoko-val">-</span>
+    </div>
+    <div class="score-bar-bg"><div class="score-bar-fill yoko" id="score-yoko-bar" style="width:0%"></div></div>
+  </div>
+  <p style="font-size:12px;color:var(--fg-sub);margin:12px 0 0;">※ 満点は各80点。スコアは研究の参考データとして使用します。</p>
+</div>
+
+<div class="submit-section">
+  <h3>回答状況</h3>
+  <p>回答済み：<span class="answered-count" id="ans-count">0</span> / 32問</p>
+  <p style="font-size:13px;color:var(--fg-sub);margin:0 0 20px;">32問すべて回答したら、お礼ページへ進めます。</p>
+  <button class="btn btn-primary" id="btn-next" disabled onclick="goNext()">
+    次へ：回答完了・ダウンロードへ →
+  </button>
+</div>
+
+</div>
+
+<script>
+const TOTAL = 32;
+const answers = {};
+
+// プロフィール読み込み
+try {
+  const p = JSON.parse(localStorage.getItem('wecan_profile') || '{}');
+  document.getElementById('banner-name').textContent = p.name || '匿名';
+} catch(e) {}
+
+// 既存回答の復元
+try {
+  const saved = JSON.parse(localStorage.getItem('wecan_q5_answers') || '{}');
+  Object.assign(answers, saved);
+} catch(e) {}
+
+const opts5 = ['1','2','3','4','5'];
+const optLabels = ['全くあてはまらない','あまりあてはまらない','どちらともいえない','まあまああてはまる','非常にあてはまる'];
+
+// 設問レンダリング
+document.querySelectorAll('.q-card').forEach(card => {
+  const no = parseInt(card.dataset.no);
+  const axis = card.dataset.axis;
+  const isRev = card.dataset.rev === '1';
+  const wrap = card.querySelector('.choices');
+
+  opts5.forEach((_, idx) => {
+    const val = idx + 1;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice-btn';
+    btn.dataset.val = val;
+    btn.innerHTML = `<span class="choice-num">${val}</span><span class="choice-lbl">${optLabels[idx]}</span>`;
+    if (answers[no] === val) {
+      btn.classList.add('selected');
+      card.classList.add('answered');
+    }
+    btn.addEventListener('click', () => {
+      wrap.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      answers[no] = val;
+      card.classList.add('answered');
+      updateProgress();
+      saveAnswers();
+    });
+    wrap.appendChild(btn);
+  });
+});
+
+function getScore(axis) {
+  let total = 0;
+  document.querySelectorAll(`.q-card[data-axis="${axis}"]`).forEach(card => {
+    const no = parseInt(card.dataset.no);
+    const isRev = card.dataset.rev === '1';
+    const val = answers[no];
+    if (val !== undefined) {
+      total += isRev ? (6 - val) : val;
+    }
+  });
+  return total;
+}
+
+function updateProgress() {
+  const cnt = Object.keys(answers).length;
+  document.getElementById('ans-count').textContent = cnt;
+  document.getElementById('prog-label').textContent = `回答済み：${cnt} / ${TOTAL}問`;
+  document.getElementById('prog-pct').textContent = Math.round(cnt/TOTAL*100)+'%';
+  document.getElementById('prog-bar').style.width = (cnt/TOTAL*100)+'%';
+  document.getElementById('btn-next').disabled = (cnt < TOTAL);
+
+  // スコア更新
+  if (cnt > 0) {
+    const scoreEl = document.getElementById('score-section');
+    scoreEl.classList.add('visible');
+    const tate = getScore('tate');
+    const yoko = getScore('yoko');
+    document.getElementById('score-tate-val').textContent = tate + ' / 80';
+    document.getElementById('score-yoko-val').textContent = yoko + ' / 80';
+    document.getElementById('score-tate-bar').style.width = (tate/80*100)+'%';
+    document.getElementById('score-yoko-bar').style.width = (yoko/80*100)+'%';
+  }
+}
+
+function saveAnswers() {
+  try { localStorage.setItem('wecan_q5_answers', JSON.stringify(answers)); } catch(e) {}
+}
+
+function goNext() {
+  saveAnswers();
+  window.location.href = 'survey_06_thanks.html';
+}
+
+// 初期状態
+updateProgress();
+</script>
+</body>
+</html>

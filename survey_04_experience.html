@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>経験アンケート | やればできる研究</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+:root {
+  --bg: #f5f0eb; --surface: #ffffff; --border: #ddd4c8;
+  --fg: #2c1f0e; --fg-sub: #7a6652;
+  --accent: #8B4513; --accent2: #B8860B; --accent-light: #F5E6D3;
+  --dark: #3d1a00; --shadow: 0 2px 8px rgba(139,69,19,.10);
+  --tag-a:#8B4513;--tag-b:#1a5c3a;--tag-c:#7a3800;--tag-d:#1a3a6b;--tag-e:#6b1a5c;--tag-f:#5c6b1a;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#1a1208;--surface:#2a1e0f;--border:#4a3520;--fg:#f0e6d6;--fg-sub:#b09070;
+    --accent:#d4845a;--accent2:#d4aa50;--accent-light:#3a2510;--dark:#2a1000;
+    --tag-a:#d4845a;--tag-b:#4db880;--tag-c:#e09040;--tag-d:#6090d4;--tag-e:#c06ab0;--tag-f:#a0b040;
+    --shadow:0 2px 8px rgba(0,0,0,.4); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#1a1208;--surface:#2a1e0f;--border:#4a3520;--fg:#f0e6d6;--fg-sub:#b09070;
+  --accent:#d4845a;--accent2:#d4aa50;--accent-light:#3a2510;--dark:#2a1000;
+  --tag-a:#d4845a;--tag-b:#4db880;--tag-c:#e09040;--tag-d:#6090d4;--tag-e:#c06ab0;--tag-f:#a0b040;
+  --shadow:0 2px 8px rgba(0,0,0,.4); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{background:var(--bg);color:var(--fg);font-family:'Noto Sans JP',sans-serif;font-size:15px;line-height:1.7;margin:0;padding:0 0 60px;}
+
+.stepper{background:#27500A;padding:14px 24px;display:flex;justify-content:center;}
+.step{display:flex;align-items:center;}
+.step-dot{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.3);color:rgba(255,255,255,.5);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-dot.active{background:#97C459;border-color:#97C459;color:#27500A;}
+.step-dot.done{background:rgba(151,196,89,.3);border-color:#97C459;color:#97C459;}
+.step-line{width:32px;height:2px;background:rgba(255,255,255,.2);}
+@media(max-width:480px){.step-line{width:16px;}}
+
+.header{background:var(--dark);padding:28px 24px;text-align:center;}
+.header h1{font-size:clamp(16px,4vw,24px);font-weight:900;color:#F5E6D3;margin:0 0 6px;line-height:1.3;}
+.header p{color:#D4A87A;font-size:13px;margin:0;}
+
+.progress-wrap{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;position:sticky;top:0;z-index:10;box-shadow:var(--shadow);}
+.progress-bar-bg{height:6px;background:var(--border);border-radius:99px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .3s ease;width:0%;}
+.progress-label{font-size:12px;color:var(--fg-sub);margin-bottom:6px;display:flex;justify-content:space-between;}
+
+.container{max-width:720px;margin:0 auto;padding:0 16px;}
+
+.info-banner{background:var(--accent-light);border:1px solid var(--border);border-radius:14px;padding:14px 18px;margin-top:20px;font-size:13px;color:var(--fg-sub);display:flex;gap:10px;align-items:center;}
+.info-banner strong{color:var(--accent);}
+
+.scale-guide{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 18px;margin-top:14px;font-size:12px;color:var(--fg-sub);}
+.scale-guide strong{color:var(--accent);display:block;margin-bottom:4px;font-size:13px;}
+
+.cat-header{display:flex;align-items:center;gap:10px;padding:28px 0 8px;margin-top:16px;}
+.cat-badge{font-size:13px;font-weight:900;padding:5px 14px;border-radius:99px;color:#fff;white-space:nowrap;flex-shrink:0;}
+.cat-badge.a{background:var(--tag-a);}.cat-badge.b{background:var(--tag-b);}.cat-badge.c{background:var(--tag-c);}
+.cat-badge.d{background:var(--tag-d);}.cat-badge.e{background:var(--tag-e);}.cat-badge.f{background:var(--tag-f);}
+.cat-title{font-size:18px;font-weight:900;color:var(--fg);}
+.cat-desc{font-size:13px;color:var(--fg-sub);padding-bottom:12px;}
+
+.theme-label{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--fg-sub);padding:16px 0 6px;border-top:1px solid var(--border);margin-top:8px;}
+.theme-label:first-of-type{border-top:none;}
+
+.q-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .2s;}
+.q-card.answered{border-color:var(--accent);}
+.q-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;}
+.q-no{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;flex-shrink:0;margin-top:2px;color:#fff;}
+.q-no.a{background:var(--tag-a);}.q-no.b{background:var(--tag-b);}.q-no.c{background:var(--tag-c);}
+.q-no.d{background:var(--tag-d);}.q-no.e{background:var(--tag-e);}.q-no.f{background:var(--tag-f);}
+.q-text{font-size:14px;font-weight:600;color:var(--fg);line-height:1.6;min-width:0;}
+
+.choices{display:grid;grid-template-columns:repeat(var(--cols,5),1fr);gap:6px;}
+.choice-btn{border:2px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg-sub);font-size:12px;font-weight:700;padding:8px 4px;cursor:pointer;text-align:center;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;}
+.choice-num{font-size:16px;font-weight:900;}
+.choice-lbl{font-size:10px;line-height:1.2;}
+.choice-btn:hover{border-color:var(--accent);color:var(--accent);}
+.choice-btn.selected{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:900;}
+.choice-btn.selected .choice-num{color:var(--accent);}
+
+.submit-section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:24px;text-align:center;box-shadow:var(--shadow);}
+.submit-section h3{font-size:16px;font-weight:900;margin:0 0 6px;}
+.submit-section p{font-size:13px;color:var(--fg-sub);margin:0 0 20px;}
+.answered-count{font-size:22px;font-weight:900;color:var(--accent);}
+.btn{padding:13px 28px;border-radius:99px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{opacity:.88;}
+.btn-primary:disabled{background:var(--border);color:var(--fg-sub);cursor:default;}
+</style>
+</head>
+<body>
+
+<nav class="stepper">
+  <div class="step"><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot done">✓</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot active">4</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">5</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">6</div></div>
+</nav>
+
+<div class="header">
+  <h1>🌱 経験アンケート（幼少期・学生時代）</h1>
+  <p>全84問・あなたの子どものころの経験についてお答えください（所要時間：約15〜20分）</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span id="prog-label">回答済み：0 / 84問</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="prog-bar"></div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="info-banner" id="info-banner">
+  <span>👤</span>
+  <div><strong id="banner-name">-</strong> さんの回答を記録中</div>
+</div>
+
+<div class="scale-guide">
+  <strong>📌 回答の読み方</strong>
+  左（1）ほど「その経験が弱かった・なかった」、右（5）ほど「その経験が強くあった」を表します。
+</div>
+
+<form id="survey-form" novalidate>
+
+<!-- カテゴリA（24問） -->
+<div class="cat-header"><span class="cat-badge a">A</span><span class="cat-title">親・家族との体験</span></div>
+<p class="cat-desc">子どものころ、親や家族とのかかわりについてお答えください。</p>
+
+<div class="theme-label">A-1　失敗への反応</div>
+<div class="q-card" data-no="1" data-cat="a"><div class="q-header"><span class="q-no a">A1</span><span class="q-text">子どものころ、失敗したとき、親はどんな反応をすることが多かったですか？</span></div><div class="choices" data-opts='["覚えていない","「なんでできないの」と責めることが多かった","特に何も言わなかった","「ドンマイ、またやってみよう」と励ましてくれた","「次はどうする？」と一緒に考えてくれた"]'></div></div>
+<div class="q-card" data-no="2" data-cat="a"><div class="q-header"><span class="q-no a">A2</span><span class="q-text">子どものころ、失敗しても「また挑戦してみよう」と思えるような声をかけてもらったことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="3" data-cat="a"><div class="q-header"><span class="q-no a">A3</span><span class="q-text">子どものころ、失敗したとき、その場の雰囲気はどうでしたか？</span></div><div class="choices" data-opts='["覚えていない","「またやってしまった」というような重い雰囲気だった","特に何もなかった","「次頑張れ」というような雰囲気だった","「大丈夫」という安心感があった"]'></div></div>
+
+<div class="theme-label">A-2　存在の承認</div>
+<div class="q-card" data-no="4" data-cat="a"><div class="q-header"><span class="q-no a">A4</span><span class="q-text">子どものころ、何もできなくても・失敗しても、家族に受け入れてもらえていると感じていましたか？</span></div><div class="choices" data-opts='["ほとんど感じなかった","あまり感じなかった","どちらともいえない","だいたいそう感じていた","いつもそう感じていた"]'></div></div>
+<div class="q-card" data-no="5" data-cat="a"><div class="q-header"><span class="q-no a">A5</span><span class="q-text">子どものころ、「自分はここにいていい」と家の中で感じられていましたか？</span></div><div class="choices" data-opts='["ほとんど感じなかった","あまり感じなかった","どちらともいえない","だいたい感じていた","いつも感じていた"]'></div></div>
+<div class="q-card" data-no="6" data-cat="a"><div class="q-header"><span class="q-no a">A6</span><span class="q-text">子どものころ、成績や結果に関係なく、家族に愛されていると感じていましたか？</span></div><div class="choices" data-opts='["ほとんど感じなかった","あまり感じなかった","どちらともいえない","だいたい感じていた","いつも感じていた"]'></div></div>
+
+<div class="theme-label">A-3　褒め方・認め方</div>
+<div class="q-card" data-no="7" data-cat="a"><div class="q-header"><span class="q-no a">A7</span><span class="q-text">子どものころ、親から褒められるとしたら、どちらが多かったですか？</span></div><div class="choices" data-opts='["覚えていない","あまり褒められなかった","「すごい・天才だ」など結果や能力を褒められた","「頑張ったね・よく続けたね」など努力や過程を褒められた","結果も過程も両方よく褒めてもらえた"]'></div></div>
+<div class="q-card" data-no="8" data-cat="a"><div class="q-header"><span class="q-no a">A8</span><span class="q-text">子どものころ、「結果よりも頑張る姿を見てもらえた」と感じることがありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="9" data-cat="a"><div class="q-header"><span class="q-no a">A9</span><span class="q-text">子どものころ、うまくできなかったとき、それでも「よく頑張ったね」と言ってもらえることがありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+
+<div class="theme-label">A-4　自己決定の機会</div>
+<div class="q-card" data-no="10" data-cat="a"><div class="q-header"><span class="q-no a">A10</span><span class="q-text">子どものころ、自分のことを自分で決める機会がありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった（親が決めることがほとんどだった）","あまりなかった（親が決めることが多かった）","たまにあった","よくあった（習い事・遊び・進路など自分で選べた）"]'></div></div>
+<div class="q-card" data-no="11" data-cat="a"><div class="q-header"><span class="q-no a">A11</span><span class="q-text">子どものころ、何かを始めたり・やめたりするとき、自分の意見を聞いてもらえましたか？</span></div><div class="choices" data-opts='["ほとんど聞いてもらえなかった","あまり聞いてもらえなかった","どちらともいえない","だいたい聞いてもらえた","いつも聞いてもらえた"]'></div></div>
+<div class="q-card" data-no="12" data-cat="a"><div class="q-header"><span class="q-no a">A12</span><span class="q-text">子どものころ、習い事や部活・進路などを自分で選んだ経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","だいたい親が決めた","親と相談して決めた","だいたい自分で選んだ","ほとんど自分で選んだ"]'></div></div>
+
+<div class="theme-label">A-5　親自身の姿勢</div>
+<div class="q-card" data-no="13" data-cat="a"><div class="q-header"><span class="q-no a">A13</span><span class="q-text">子どものころ、親自身が新しいことに挑戦したり、失敗しても前に進む姿を見せていましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんど見せていなかった","あまり見せていなかった","たまに見せていた","よく見せていた"]'></div></div>
+<div class="q-card" data-no="14" data-cat="a"><div class="q-header"><span class="q-no a">A14</span><span class="q-text">子どものころ、親は「なんとかなる」という雰囲気を持っていましたか？</span></div><div class="choices" data-opts='["覚えていない","あまりそういう雰囲気ではなかった","どちらともいえない","だいたいそういう雰囲気だった","いつもそういう雰囲気だった"]'></div></div>
+<div class="q-card" data-no="15" data-cat="a"><div class="q-header"><span class="q-no a">A15</span><span class="q-text">子どものころ、親自身が何かに一生懸命取り組む姿を見たことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+
+<div class="theme-label">A-6　気質のズレ（感じ方の違い）</div>
+<div class="q-card" data-no="16" data-cat="a"><div class="q-header"><span class="q-no a">A16</span><span class="q-text">子どものころ、親と自分の性格や感じ方が「違うな」と思うことがありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんど感じなかった（似ていた）","たまに感じた","よく感じた","いつも感じていた"]'></div></div>
+<div class="q-card" data-no="17" data-cat="a"><div class="q-header"><span class="q-no a">A17</span><span class="q-text">子どものころ、親に「わかってもらえない」と感じることがありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","たまにあった","よくあった","いつもそう感じていた"]'></div></div>
+<div class="q-card" data-no="18" data-cat="a"><div class="q-header"><span class="q-no a">A18</span><span class="q-text">子どものころ、自分の気持ちや考えを親に話しても、なかなか伝わらないと感じることがありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","たまにあった","よくあった","いつもそう感じていた"]'></div></div>
+
+<div class="theme-label">A-7　ズレへの対応</div>
+<div class="q-card" data-no="19" data-cat="a"><div class="q-header"><span class="q-no a">A19</span><span class="q-text">子どものころ、親と意見や感じ方が違ったとき、親はどう対応することが多かったですか？</span></div><div class="choices" data-opts='["覚えていない","「あなたは変わっている」と言われた","「なんでそう思うの？」と否定的に返ってきた","特に何も言わなかった","「そういう考え方もあるね」と受け入れてくれた"]'></div></div>
+<div class="q-card" data-no="20" data-cat="a"><div class="q-header"><span class="q-no a">A20</span><span class="q-text">子どものころ、親に「自分らしさ」を認めてもらえていると感じましたか？</span></div><div class="choices" data-opts='["ほとんど感じなかった","あまり感じなかった","どちらともいえない","だいたい感じていた","いつも感じていた"]'></div></div>
+<div class="q-card" data-no="21" data-cat="a"><div class="q-header"><span class="q-no a">A21</span><span class="q-text">子どものころ、自分と親の違いを「個性」として受け入れてもらえていると感じましたか？</span></div><div class="choices" data-opts='["ほとんど感じなかった","あまり感じなかった","どちらともいえない","だいたい感じていた","いつも感じていた"]'></div></div>
+
+<div class="theme-label">A-8　安心感・心理的安全性</div>
+<div class="q-card" data-no="22" data-cat="a"><div class="q-header"><span class="q-no a">A22</span><span class="q-text">子どものころ、家は「失敗しても大丈夫な場所」だと感じていましたか？</span></div><div class="choices" data-opts='["ほとんど感じなかった","あまり感じなかった","どちらともいえない","だいたいそう感じていた","いつもそう感じていた"]'></div></div>
+<div class="q-card" data-no="23" data-cat="a"><div class="q-header"><span class="q-no a">A23</span><span class="q-text">子どものころ、家の中では「本音を言っても大丈夫」と感じていましたか？</span></div><div class="choices" data-opts='["ほとんど感じなかった","あまり感じなかった","どちらともいえない","だいたいそう感じていた","いつもそう感じていた"]'></div></div>
+<div class="q-card" data-no="24" data-cat="a"><div class="q-header"><span class="q-no a">A24</span><span class="q-text">子どものころ、家の雰囲気はどちらに近かったですか？</span></div><div class="choices" data-opts='["ピリピリした雰囲気だった","どちらかといえばピリピリしていた","どちらともいえない","どちらかといえば明るかった","のびのびと明るい雰囲気だった"]'></div></div>
+
+<!-- カテゴリB（12問） -->
+<div class="cat-header"><span class="cat-badge b">B</span><span class="cat-title">学校・友人との体験</span></div>
+<p class="cat-desc">学校や友人・先生など、家族以外とのかかわりについてお答えください。</p>
+<div class="q-card" data-no="25" data-cat="b"><div class="q-header"><span class="q-no b">B1</span><span class="q-text">子どものころ、学校やクラスに「自分の居場所がある」と感じていましたか？</span></div><div class="choices" data-opts='["ほとんど感じなかった","あまり感じなかった","どちらともいえない","だいたい感じていた","いつも感じていた"]'></div></div>
+<div class="q-card" data-no="26" data-cat="b"><div class="q-header"><span class="q-no b">B2</span><span class="q-text">子どものころ、先生やコーチなど親以外の大人に「認められた・励まされた」経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="27" data-cat="b"><div class="q-header"><span class="q-no b">B3</span><span class="q-text">子どものころ、「自分のことをわかってくれている」と感じた先生や大人が身近にいましたか？</span></div><div class="choices" data-opts='["いなかった","どちらかといえばいなかった","どちらともいえない","どちらかといえばいた","いた"]'></div></div>
+<div class="q-card" data-no="28" data-cat="b"><div class="q-header"><span class="q-no b">B4</span><span class="q-text">子どものころ、友人に「自分のことをわかってもらえている」と感じることがありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="29" data-cat="b"><div class="q-header"><span class="q-no b">B5</span><span class="q-text">子どものころ、成績や結果で他の人と比べられることが多かったですか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","たまにあった","よくあった","いつもそうだった"]'></div></div>
+<div class="q-card" data-no="30" data-cat="b"><div class="q-header"><span class="q-no b">B6</span><span class="q-text">子どものころ、クラスや部活で「自分が役に立てた」と感じた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="31" data-cat="b"><div class="q-header"><span class="q-no b">B7</span><span class="q-text">子どものころ、困ったとき友人や先生に助けを求めることができましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどできなかった","あまりできなかった","たまにできた","よくできた"]'></div></div>
+<div class="q-card" data-no="32" data-cat="b"><div class="q-header"><span class="q-no b">B8</span><span class="q-text">子どものころ、学校や部活の中で「ここにいると自分が成長できる」と感じた場所や集まりがありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="33" data-cat="b"><div class="q-header"><span class="q-no b">B9</span><span class="q-text">子どものころ、友人と意見がぶつかったとき、うまく話し合えた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="34" data-cat="b"><div class="q-header"><span class="q-no b">B10</span><span class="q-text">子どものころ、クラスや部活でリーダーシップをとったり、自分から動いた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="35" data-cat="b"><div class="q-header"><span class="q-no b">B11</span><span class="q-text">子どものころ、学校でうまくいかないことがあったとき、気持ちを切り替えて続けられましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどできなかった","あまりできなかった","たまにできた","よくできた"]'></div></div>
+<div class="q-card" data-no="36" data-cat="b"><div class="q-header"><span class="q-no b">B12</span><span class="q-text">子どものころ、学校や部活の仲間と「一緒に何かをやり遂げた」という達成感を感じたことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+
+<!-- カテゴリC（12問） -->
+<div class="cat-header"><span class="cat-badge c">C</span><span class="cat-title">まわりの大人との体験</span></div>
+<p class="cat-desc">近所の大人、習い事の先生、スポーツの監督など、親・学校の先生以外の大人との関わりについてお答えください。</p>
+<div class="q-card" data-no="37" data-cat="c"><div class="q-header"><span class="q-no c">C1</span><span class="q-text">子どものころ、近所の大人（おじさん・おばさんなど）と話したり、関わったりする機会がありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="38" data-cat="c"><div class="q-header"><span class="q-no c">C2</span><span class="q-text">子どものころ、習い事やスポーツの先生・監督など、親以外の大人に「認めてもらえた」と感じたことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="39" data-cat="c"><div class="q-header"><span class="q-no c">C3</span><span class="q-text">子どものころ、親以外の大人から「あなたならできる」「頑張ってるね」と声をかけてもらった経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="40" data-cat="c"><div class="q-header"><span class="q-no c">C4</span><span class="q-text">子どものころ、失敗したときに、親以外の大人がフォローしてくれた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="41" data-cat="c"><div class="q-header"><span class="q-no c">C5</span><span class="q-text">子どものころ、親以外の大人に「厳しくされた」経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","強くあった"]'></div></div>
+<div class="q-card" data-no="42" data-cat="c"><div class="q-header"><span class="q-no c">C6</span><span class="q-text">子どものころ、「この大人みたいになりたい」と思った人が、親以外にいましたか？</span></div><div class="choices" data-opts='["いなかった","どちらかといえばいなかった","どちらともいえない","どちらかといえばいた","いた"]'></div></div>
+<div class="q-card" data-no="43" data-cat="c"><div class="q-header"><span class="q-no c">C7</span><span class="q-text">子どものころ、近所や地域のつながりの中で「自分は見守られている」と感じたことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="44" data-cat="c"><div class="q-header"><span class="q-no c">C8</span><span class="q-text">子どものころ、親以外の大人との関わりが、自分の考え方や行動に影響を与えたと感じますか？</span></div><div class="choices" data-opts='["ほとんど感じない","あまり感じない","どちらともいえない","まあ感じる","とても感じる"]'></div></div>
+<div class="q-card" data-no="45" data-cat="c"><div class="q-header"><span class="q-no c">C9</span><span class="q-text">子どものころ、親以外の大人に「あなたには才能がある」「向いている」と言ってもらった経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="46" data-cat="c"><div class="q-header"><span class="q-no c">C10</span><span class="q-text">子どものころ、親以外の大人が、あなたの挑戦を応援してくれた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="47" data-cat="c"><div class="q-header"><span class="q-no c">C11</span><span class="q-text">子どものころ、家族以外の大人から「失敗しても大丈夫」という雰囲気を感じた場所（習い事・クラブなど）がありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="48" data-cat="c"><div class="q-header"><span class="q-no c">C12</span><span class="q-text">子どものころ、親以外の大人に「自分のことを本当にわかってもらえた」と感じたことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+
+<!-- カテゴリD（12問） -->
+<div class="cat-header"><span class="cat-badge d">D</span><span class="cat-title">挑戦・修羅場体験</span></div>
+<p class="cat-desc">困難を乗り越えた経験や、自ら挑んだ体験についてお答えください。</p>
+<div class="q-card" data-no="49" data-cat="d"><div class="q-header"><span class="q-no d">D1</span><span class="q-text">子どものころ、「もう無理だ」と思うほど追い詰められた経験を乗り越えたことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ない","あまりない","ある（どう活きているかわからない）","ある（今の自分に活きていると思う）"]'></div></div>
+<div class="q-card" data-no="50" data-cat="d"><div class="q-header"><span class="q-no d">D2</span><span class="q-text">子どものころ、誰かに言われたのではなく「自分がやりたい」と思って挑戦したことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="51" data-cat="d"><div class="q-header"><span class="q-no d">D3</span><span class="q-text">子どものころ、「絶対無理」と思っていたことができた経験はありますか？</span></div><div class="choices" data-opts='["ない","どちらかといえばない","どちらともいえない","どちらかといえばある","ある"]'></div></div>
+<div class="q-card" data-no="52" data-cat="d"><div class="q-header"><span class="q-no d">D4</span><span class="q-text">子どものころ、怖いと感じながらも自分から踏み出した経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="53" data-cat="d"><div class="q-header"><span class="q-no d">D5</span><span class="q-text">子どものころ、何度も失敗を繰り返しながらも続けた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="54" data-cat="d"><div class="q-header"><span class="q-no d">D6</span><span class="q-text">子どものころの「つらかった経験」を、今は「あってよかった」と思えることがありますか？</span></div><div class="choices" data-opts='["思えない","あまり思えない","どちらともいえない","どちらかといえば思える","思える"]'></div></div>
+<div class="q-card" data-no="55" data-cat="d"><div class="q-header"><span class="q-no d">D7</span><span class="q-text">子どものころ、うまくいかなかった経験から「自分なりの方法」を見つけたことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="56" data-cat="d"><div class="q-header"><span class="q-no d">D8</span><span class="q-text">子どものころ、負けたり失敗したりしても、もう一度やってみようと思えた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="57" data-cat="d"><div class="q-header"><span class="q-no d">D9</span><span class="q-text">子どものころ、周りが「無理」と言っていたことに、自分だけ挑戦した経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="58" data-cat="d"><div class="q-header"><span class="q-no d">D10</span><span class="q-text">子どものころ、ライバルや目標となる存在がいたことで、自分を奮い立たせた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="59" data-cat="d"><div class="q-header"><span class="q-no d">D11</span><span class="q-text">子どものころ、大きなプレッシャーの中でも力を発揮できた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="60" data-cat="d"><div class="q-header"><span class="q-no d">D12</span><span class="q-text">子どものころ、自分が苦手なことにあえて取り組み続けた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+
+<!-- カテゴリE（12問） -->
+<div class="cat-header"><span class="cat-badge e">E</span><span class="cat-title">自由・遊び体験</span></div>
+<p class="cat-desc">自由な時間や遊びの中での体験についてお答えください。</p>
+<div class="q-card" data-no="61" data-cat="e"><div class="q-header"><span class="q-no e">E1</span><span class="q-text">子どものころ、自分で考えて自由に遊んだ時間はどれくらいありましたか？</span></div><div class="choices" data-opts='["ほとんどなかった","あまりなかった","どちらともいえない","まあまああった","たくさんあった"]'></div></div>
+<div class="q-card" data-no="62" data-cat="e"><div class="q-header"><span class="q-no e">E2</span><span class="q-text">子どものころ、うまくいかなくても何度も繰り返し試した遊びや体験がありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="63" data-cat="e"><div class="q-header"><span class="q-no e">E3</span><span class="q-text">子どものころ、自分でルールを決めて遊んだり、何かを作ったりした経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="64" data-cat="e"><div class="q-header"><span class="q-no e">E4</span><span class="q-text">子どものころ、スポーツや外遊びなど身体を使って「どこまでできるか」試した経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="65" data-cat="e"><div class="q-header"><span class="q-no e">E5</span><span class="q-text">子どものころ、「これが好き・これにハマった」という経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="66" data-cat="e"><div class="q-header"><span class="q-no e">E6</span><span class="q-text">子どものころ、結果を気にせず「やること自体が楽しい」と感じた遊びや活動がありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="67" data-cat="e"><div class="q-header"><span class="q-no e">E7</span><span class="q-text">子どものころ、友達と一緒に何かを作ったり、アイデアを出し合って遊んだ経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="68" data-cat="e"><div class="q-header"><span class="q-no e">E8</span><span class="q-text">子どものころ、時間を忘れるほど夢中になった経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="69" data-cat="e"><div class="q-header"><span class="q-no e">E9</span><span class="q-text">子どものころ、大人に「やめなさい」と言われるような遊び（危なっかしいこと・いたずらなど）をしたことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="70" data-cat="e"><div class="q-header"><span class="q-no e">E10</span><span class="q-text">子どものころ、自然の中で遊んだり、探検したりした経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="71" data-cat="e"><div class="q-header"><span class="q-no e">E11</span><span class="q-text">子どものころ、自分でお金を使って何かを買ったり、計画したりした経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="72" data-cat="e"><div class="q-header"><span class="q-no e">E12</span><span class="q-text">子どものころ、自分でやり方を工夫して問題を解決した遊びや活動がありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+
+<!-- カテゴリF（12問） -->
+<div class="cat-header"><span class="cat-badge f">F</span><span class="cat-title">意味づけ体験</span></div>
+<p class="cat-desc">経験をどう受け止め、意味づけてきたかについてお答えください。</p>
+<div class="q-card" data-no="73" data-cat="f"><div class="q-header"><span class="q-no f">F1</span><span class="q-text">子どものころ、失敗したときに「この経験は無駄じゃない」と感じさせてくれる人がいましたか？</span></div><div class="choices" data-opts='["覚えていない","いなかった","あまりいなかった","たまにいた","よくいた"]'></div></div>
+<div class="q-card" data-no="74" data-cat="f"><div class="q-header"><span class="q-no f">F2</span><span class="q-text">子どものころ、できなくても・失敗しても「それでいい」と受け止めてもらえた経験がありましたか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="75" data-cat="f"><div class="q-header"><span class="q-no f">F3</span><span class="q-text">子どものころ、うまくいかなかった経験が「あとから意味があった」と思えたことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="76" data-cat="f"><div class="q-header"><span class="q-no f">F4</span><span class="q-text">子どものころ、「あのときの経験があったから今の自分がある」と思える出来事がありますか？</span></div><div class="choices" data-opts='["ない","あまりない","どちらともいえない","どちらかといえばある","ある"]'></div></div>
+<div class="q-card" data-no="77" data-cat="f"><div class="q-header"><span class="q-no f">F5</span><span class="q-text">子どものころ、つらいことがあったとき「なんとかなる」と思えた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="78" data-cat="f"><div class="q-header"><span class="q-no f">F6</span><span class="q-text">子どものころ、「自分はなんのためにこれをやっているんだろう」と考えたことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="79" data-cat="f"><div class="q-header"><span class="q-no f">F7</span><span class="q-text">子どものころ、誰かの言葉や行動が「自分を変えるきっかけになった」と感じた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="80" data-cat="f"><div class="q-header"><span class="q-no f">F8</span><span class="q-text">今の自分を振り返ったとき、子どものころの経験が「自分らしさ」につながっていると感じますか？</span></div><div class="choices" data-opts='["ほとんど感じない","あまり感じない","どちらともいえない","たまに感じる","よく感じる"]'></div></div>
+<div class="q-card" data-no="81" data-cat="f"><div class="q-header"><span class="q-no f">F9</span><span class="q-text">子どものころ、自分の経験を「これはこういうことだったんだ」と自分なりに解釈し直したことがありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="82" data-cat="f"><div class="q-header"><span class="q-no f">F10</span><span class="q-text">子どものころ、困難な経験を通じて「自分はこれが得意だ・好きだ」と気づいた経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="83" data-cat="f"><div class="q-header"><span class="q-no f">F11</span><span class="q-text">子どものころ、自分の感情（怒り・悲しみ・喜び）を誰かに話し、すっきりした経験がありますか？</span></div><div class="choices" data-opts='["覚えていない","ほとんどなかった","あまりなかった","たまにあった","よくあった"]'></div></div>
+<div class="q-card" data-no="84" data-cat="f"><div class="q-header"><span class="q-no f">F12</span><span class="q-text">子どものころの経験全体を振り返って、今の「やればできる」という感覚につながっていると思いますか？</span></div><div class="choices" data-opts='["ほとんどつながっていないと思う","あまりつながっていないと思う","どちらともいえない","まあつながっていると思う","強くつながっていると思う"]'></div></div>
+
+</form>
+
+<div class="submit-section">
+  <h3>回答状況</h3>
+  <p>回答済み：<span class="answered-count" id="ans-count">0</span> / 84問</p>
+  <p style="font-size:13px;color:var(--fg-sub);margin:0 0 20px;">84問すべて回答したら、次のアンケートへ進めます。</p>
+  <button class="btn btn-primary" id="btn-next" disabled onclick="goNext()">
+    次へ：やればできるアンケートへ →
+  </button>
+</div>
+
+</div>
+
+<script>
+const TOTAL = 84;
+const answers = {};
+
+// プロフィール読み込み
+try {
+  const p = JSON.parse(localStorage.getItem('wecan_profile') || '{}');
+  document.getElementById('banner-name').textContent = p.name || '匿名';
+} catch(e) {}
+
+// 既存回答の復元
+try {
+  const saved = JSON.parse(localStorage.getItem('wecan_q4_answers') || '{}');
+  Object.assign(answers, saved);
+} catch(e) {}
+
+// 設問レンダリング
+document.querySelectorAll('.q-card').forEach(card => {
+  const no = card.dataset.no;
+  const cat = card.dataset.cat;
+  const opts = JSON.parse(card.querySelector('.choices').dataset.opts);
+  const wrap = card.querySelector('.choices');
+  wrap.removeAttribute('data-opts');
+  wrap.style.setProperty('--cols', opts.length);
+
+  opts.forEach((label, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice-btn';
+    btn.dataset.val = idx + 1;
+    btn.innerHTML = `<span class="choice-num">${idx+1}</span><span class="choice-lbl">${label}</span>`;
+    if (answers[no] === idx + 1) {
+      btn.classList.add('selected');
+      card.classList.add('answered');
+    }
+    btn.addEventListener('click', () => {
+      wrap.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      answers[no] = idx + 1;
+      card.classList.add('answered');
+      updateProgress();
+      saveAnswers();
+    });
+    wrap.appendChild(btn);
+  });
+});
+
+function updateProgress() {
+  const cnt = Object.keys(answers).length;
+  document.getElementById('ans-count').textContent = cnt;
+  document.getElementById('prog-label').textContent = `回答済み：${cnt} / ${TOTAL}問`;
+  document.getElementById('prog-pct').textContent = Math.round(cnt/TOTAL*100)+'%';
+  document.getElementById('prog-bar').style.width = (cnt/TOTAL*100)+'%';
+  document.getElementById('btn-next').disabled = (cnt < TOTAL);
+}
+
+function saveAnswers() {
+  try { localStorage.setItem('wecan_q4_answers', JSON.stringify(answers)); } catch(e) {}
+}
+
+function goNext() {
+  saveAnswers();
+  window.location.href = 'survey_05_selfeff.html';
+}
+
+// 初期状態
+updateProgress();
+</script>
+</body>
+</html>

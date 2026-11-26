@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>やればできる研究 アンケート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+:root {
+  --bg: #f5f0eb;
+  --surface: #ffffff;
+  --border: #ddd4c8;
+  --fg: #2c1f0e;
+  --fg-sub: #7a6652;
+  --accent: #3B6D11;
+  --accent2: #97C459;
+  --accent-light: #EAF3DE;
+  --dark: #27500A;
+  --shadow: 0 2px 12px rgba(59,109,17,.12);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1f07; --surface: #1a2e0e; --border: #2d4a1a;
+    --fg: #e8f5d6; --fg-sub: #9bb87a;
+    --accent: #7eba3e; --accent2: #97C459;
+    --accent-light: #1e3210; --dark: #1e3210;
+    --shadow: 0 2px 12px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1f07; --surface: #1a2e0e; --border: #2d4a1a;
+  --fg: #e8f5d6; --fg-sub: #9bb87a;
+  --accent: #7eba3e; --accent2: #97C459;
+  --accent-light: #1e3210; --dark: #1e3210;
+  --shadow: 0 2px 12px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 15px; line-height: 1.8; margin: 0;
+  padding: 0 0 60px; min-height: 100vh;
+}
+
+/* ステッパー */
+.stepper {
+  background: var(--dark); padding: 16px 24px;
+  display: flex; justify-content: center; gap: 0;
+}
+.step {
+  display: flex; align-items: center; gap: 0;
+}
+.step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255,255,255,.2); border: 2px solid rgba(255,255,255,.3);
+  color: rgba(255,255,255,.5); font-size: 12px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.step-dot.active {
+  background: var(--accent2); border-color: var(--accent2); color: #27500A;
+}
+.step-dot.done {
+  background: rgba(151,196,89,.3); border-color: var(--accent2); color: var(--accent2);
+}
+.step-line {
+  width: 32px; height: 2px; background: rgba(255,255,255,.2);
+}
+@media (max-width: 480px) { .step-line { width: 16px; } }
+
+/* ヒーロー */
+.hero {
+  background: var(--dark); padding: 48px 24px 56px;
+  text-align: center;
+}
+.hero-badge {
+  display: inline-block; background: rgba(151,196,89,.2);
+  border: 1px solid var(--accent2); border-radius: 99px;
+  color: var(--accent2); font-size: 12px; font-weight: 700;
+  padding: 4px 16px; margin-bottom: 20px;
+  letter-spacing: .06em;
+}
+.hero h1 {
+  font-size: clamp(22px, 5vw, 36px); font-weight: 900;
+  color: #EAF3DE; margin: 0 0 12px; line-height: 1.3;
+}
+.hero p {
+  color: #C0DD97; font-size: 14px; margin: 0;
+  max-width: 480px; margin: 0 auto;
+}
+
+/* コンテンツ */
+.container {
+  max-width: 680px; margin: 0 auto; padding: 0 16px;
+}
+
+.section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px; margin-top: 28px;
+  box-shadow: var(--shadow);
+}
+.section-icon {
+  font-size: 32px; margin-bottom: 12px; display: block;
+}
+.section h2 {
+  font-size: 18px; font-weight: 900; color: var(--accent);
+  margin: 0 0 16px; padding-bottom: 12px;
+  border-bottom: 2px solid var(--accent-light);
+}
+.section p { margin: 0 0 14px; color: var(--fg); }
+.section p:last-child { margin-bottom: 0; }
+
+.highlight-box {
+  background: var(--accent-light); border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0; padding: 16px 20px;
+  margin: 20px 0; font-size: 14px; color: var(--fg);
+}
+.highlight-box strong { color: var(--accent); }
+
+.flow-list {
+  list-style: none; padding: 0; margin: 16px 0 0;
+}
+.flow-list li {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.flow-list li:last-child { border-bottom: none; }
+.flow-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: 12px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+}
+.flow-text strong { display: block; font-weight: 700; }
+.flow-text span { font-size: 13px; color: var(--fg-sub); }
+
+/* CTA */
+.cta-wrap {
+  text-align: center; margin-top: 36px; padding: 0 16px;
+}
+.btn-next {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent); color: #fff;
+  font-size: 17px; font-weight: 900; font-family: inherit;
+  padding: 16px 48px; border-radius: 99px; border: none;
+  cursor: pointer; transition: all .2s;
+  box-shadow: 0 4px 16px rgba(59,109,17,.3);
+  text-decoration: none;
+}
+.btn-next:hover { opacity: .88; transform: translateY(-1px); }
+.btn-next-sub {
+  display: block; font-size: 12px; color: var(--fg-sub);
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<!-- ステッパー -->
+<nav class="stepper" aria-label="ステップ">
+  <div class="step"><div class="step-dot active">1</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">2</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">3</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">4</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">5</div></div>
+  <div class="step"><div class="step-line"></div><div class="step-dot">6</div></div>
+</nav>
+
+<!-- ヒーロー -->
+<div class="hero">
+  <div class="hero-badge">やればできる分科会 研究アンケート</div>
+  <h1>🌱 「やればできる」<br>アンケート</h1>
+  <p>ご協力いただき、ありがとうございます。<br>まず、このアンケートについてご説明します。</p>
+</div>
+
+<div class="container">
+
+  <!-- 研究目的 -->
+  <div class="section">
+    <span class="section-icon">🎯</span>
+    <h2>研究の目的</h2>
+    <p>「<strong>自分はやればできるかも！</strong>」と思えている大人を増やす。</p>
+  </div>
+
+  <!-- アンケートの目的 -->
+  <div class="section">
+    <span class="section-icon">🔍</span>
+    <h2>アンケートの目的</h2>
+    <p>「自分はやればできるかも！」と思えている大人の、<strong>子ども時代の体験</strong>をアンケートし、共通点を見いだします。</p>
+    <p>親との関わりだけではなく、<strong>第三者の大人との関わり</strong>に関しての共通点を見いだし、子どもにそんな関わりができる大人を増やすことで——</p>
+    <div class="highlight-box">
+      <strong>🌱 目指すこと：</strong><br>
+      将来の「自分はやればできるかも！」と思える大人を増やすことにつなげたい！
+    </div>
+  </div>
+
+  <!-- 調査したいこと -->
+  <div class="section">
+    <span class="section-icon">📝</span>
+    <h2>調査したいこと</h2>
+    <p>みなさんの「<strong>やればできる</strong>」度合いと、子どもの頃の経験。</p>
+    <p>教えてほしいのは、<strong>生年月日と性別</strong>、そしてちょっと多いですが <strong>116問の選択式のアンケート</strong>です。</p>
+  </div>
+
+  <!-- アンケートの流れ -->
+  <div class="section">
+    <span class="section-icon">📋</span>
+    <h2>アンケートの流れ</h2>
+    <ul class="flow-list">
+      <li>
+        <div class="flow-num">1</div>
+        <div class="flow-text">
+          <strong>目的の確認（このページ）</strong>
+          <span>研究の目的と流れをご確認ください</span>
+        </div>
+      </li>
+      <li>
+        <div class="flow-num">2</div>
+        <div class="flow-text">
+          <strong>覚書・同意</strong>
+          <span>個人情報の扱い方についてご確認いただきます</span>
+        </div>
+      </li>
+      <li>
+        <div class="flow-num">3</div>
+        <div class="flow-text">
+          <strong>基本情報の入力</strong>
+          <span>生年月日・性別など（任意項目あり）</span>
+        </div>
+      </li>
+      <li>
+        <div class="flow-num">4</div>
+        <div class="flow-text">
+          <strong>経験アンケート（84問）</strong>
+          <span>幼少期・学生時代の体験について / 約15〜20分</span>
+        </div>
+      </li>
+      <li>
+        <div class="flow-num">5</div>
+        <div class="flow-text">
+          <strong>やればできるアンケート（32問）</strong>
+          <span>今の自分の状態について / 約5〜8分</span>
+        </div>
+      </li>
+      <li>
+        <div class="flow-num">6</div>
+        <div class="flow-text">
+          <strong>完了・データダウンロード</strong>
+          <span>回答一覧PDF・研究用CSVをダウンロードできます</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- 次へ -->
+  <div class="cta-wrap">
+    <a href="survey_02_consent.html" class="btn-next">
+      次へ：覚書を確認する →
+    </a>
+    <span class="btn-next-sub">所要時間：全体で約25〜30分</span>
+  </div>
+
+</div>
+
+</body>
+</html>
